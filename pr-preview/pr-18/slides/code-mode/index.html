@@ -454,6 +454,14 @@
 .kpis2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 [data-map] .kpi__value { font-size: 46px; }
 [data-map] .kpi__label { font-size: 19px; }
+.phases th.delta-h { text-align: center; vertical-align: middle; background: var(--color-highlight); color: var(--color-background); }
+.phases td.delta { text-align: right; font-size: 19px; line-height: 1.35; white-space: nowrap; }
+.phases td.delta .good { color: var(--color-primary); font-weight: 900; }
+.phases td.delta .bad { color: var(--color-warn); font-weight: 900; }
+.phases tr.hot td { background: rgba(78, 213, 138, 0.16) !important; }
+.phases tr.hot td:first-child { box-shadow: inset 5px 0 0 var(--color-primary); }
+.phases tr.hot td.delta { font-size: 22px; }
+.phases td, .phases th { padding: 8px 12px; }
 
   </style>
 </head>
@@ -744,7 +752,7 @@ Seul un statut par fichier revient, pas les 13 diffs.
     <p class="subtitle reveal">Chaque appel au LLM est mesuré, y compris la recherche et l'écriture du programme. Tokens lus / <b>écrits</b> et temps du LLM, par phase.</p>
     <table class="table phases glass reveal" data-phases="logging:classic,ptc-hint"></table>
     <div class="grid-3">
-      <div class="card glass reveal"><p><b>Recherche</b> : identique. Le programme d'exploration ne coûte pas moins qu'un <code>grep</code> + <code>view</code> en parallèle.</p></div>
+      <div class="card glass reveal"><p><b>Recherche</b> : quasi identique (−0,1 s). Le programme d'exploration ne coûte pas moins qu'un <code>grep</code> + <code>view</code> en parallèle.</p></div>
       <div class="card glass card--pro reveal"><p><b>Écriture</b> : c'est là le gain. Un programme avec une boucle s'écrit en ~3× moins de tokens que 13 <code>edit</code> détaillés.</p></div>
       <div class="card glass reveal"><p><b>Exécution</b> : aucun token LLM, moins d'une seconde. Le programme renvoie un statut, pas les 13 diffs.</p></div>
     </div>
@@ -12153,7 +12161,20 @@ Questions : ~1 min 30.</aside>
     var sec = function (v) { return nf(v / 1000, 1) + ' s'; };
     var head = '<thead><tr><th>Phase</th>' + rs.map(function (r) {
       return '<th class="mode-' + r.mode + '" colspan="3">' + label(p[0], r.mode) + '</th>';
-    }).join('') + '</tr><tr><th></th>' + rs.map(function () { return '<th>tours</th><th>lus / écrits</th><th>temps</th>'; }).join('') + '</tr></thead>';
+    }).join('') + (rs.length === 2 ? '<th class="delta-h" rowspan="2">Écart</th>' : '') +
+      '</tr><tr><th></th>' + rs.map(function () { return '<th>tours</th><th>lus / écrits</th><th>temps</th>'; }).join('') + '</tr></thead>';
+    var diff = function (a, b, unit, fmtv) {
+      if (!a && !b) return '';
+      var d = b - a, cls = Math.abs(d) < 0.05 * Math.max(a, b, 1) ? '' : d < 0 ? 'good' : 'bad';
+      var pc = a ? ' (' + pct(d / a) + ')' : '';
+      return '<span class="' + cls + '">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + fmtv(Math.abs(d)) + unit + pc + '</span>';
+    };
+    var best = null, bestGain = 0;
+    if (rs.length === 2) PH.forEach(function (ph) {
+      var a = rs[0].phases[ph[0]], b = rs[1].phases[ph[0]];
+      var g = ph[0] === 'execution' ? 0 : (a.llmMs || 0) - (b.llmMs || 0);
+      if (g > bestGain) { bestGain = g; best = ph[0]; }
+    });
     var body = PH.map(function (ph) {
       var cells = rs.map(function (r) {
         var x = r.phases[ph[0]];
@@ -12161,7 +12182,15 @@ Questions : ~1 min 30.</aside>
         if (!x.turns) return '<td>0</td><td>—</td><td>—</td>';
         return '<td>' + nf(x.turns, 1) + '</td><td>' + k(x.input) + ' / <b>' + nf(x.output, 0) + '</b></td><td>' + sec(x.llmMs) + '</td>';
       }).join('');
-      return '<tr><td><b>' + ph[1] + '</b><span class="small"> · ' + ph[2] + '</span></td>' + cells + '</tr>';
+      var dcell = '';
+      if (rs.length === 2) {
+        var a = rs[0].phases[ph[0]], b = rs[1].phases[ph[0]];
+        dcell = ph[0] === 'execution'
+          ? '<td class="delta">' + diff(a.resultTokens, b.resultTokens, ' tok renvoyés', function (v) { return nf(v / 1000, 1) + ' k'; }) + '</td>'
+          : '<td class="delta">' + [diff(a.output, b.output, ' tok écrits', function (v) { return nf(v, 0); }),
+              diff(a.llmMs, b.llmMs, ' s', function (v) { return nf(v / 1000, 1); })].filter(Boolean).join('<br>') + '</td>';
+      }
+      return '<tr' + (ph[0] === best ? ' class="hot"' : '') + '><td><b>' + ph[1] + '</b><span class="small"> · ' + ph[2] + '</span></td>' + cells + dcell + '</tr>';
     }).join('');
     el.innerHTML = head + '<tbody>' + body + '</tbody>';
   });
