@@ -469,12 +469,14 @@
     <h1 class="reveal">Code <span>Mode</span></h1>
     <p class="lede reveal">Un programme plutôt que dix appels d'outils : <code>run_program</code> dans Copilot CLI et le Code Mode de reShapr, <b>mesurés</b>.</p>
     <p class="meta-line reveal" data-fill="meta"></p>
-    <aside class="notes">Objectif : montrer, chiffres à l'appui, ce que change le Code Mode dans un agent de code.
-Trois démos, un seul outil : Copilot CLI. Tout est rejouable : bench/run.mjs puis npm run report.</aside>
+    <aside class="notes">MESSAGE : on va mesurer, pas promettre.
+« Les agents enchaînent les appels d'outils. Le Code Mode promet de tout faire en un programme. J'ai voulu vérifier, chiffres à l'appui, dans GitHub Copilot CLI. »
+Trois démos, 65 runs, tout est rejouable.
+→ Commençons par ce qui coûte.</aside>
   </section>
 
   <!-- 2 · LE CONSTAT -->
-  <section class="slide" data-title="Le constat" data-time="1:00">
+  <section class="slide" data-title="Le constat" data-time="0:40">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass-chart"/></svg> Le constat</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span><span style="color:inherit">Chaque appel d'outil = <span>un tour complet du LLM</span></span></h2>
     <p class="subtitle reveal">Après chaque outil, le modèle reprend la main et relit tout son contexte. Dix appels d'outils, c'est jusqu'à dix tours.</p>
@@ -518,13 +520,15 @@ Trois démos, un seul outil : Copilot CLI. Tout est rejouable : bench/run.mjs pu
         <div class="card glass reveal"><p>Prompt système, définitions des outils et historique sont <b>renvoyés à chaque tour</b>. Le cache réduit le prix, pas la latence ni la taille du contexte.</p></div>
       </div>
     </div>
-    <aside class="notes">Le chiffre de droite vient de nos runs : c'est le volume d'entrée moyen d'un appel au modèle.
-Un agent classique fait grep, puis view, puis edit, puis bash : à chaque fois le modèle reprend la main et relit tout.
-Le Code Mode inverse la logique : le modèle écrit un programme qui enchaîne les outils, et ne lit que le résultat final.</aside>
+    <aside class="notes">MESSAGE : le coût d'un agent, ce sont les tours.
+Après chaque outil, le modèle reprend la main et relit TOUT : prompt système, définitions d'outils, historique.
+Chiffre : ≈ 27 k tokens relus à chaque tour, avant même de travailler.
+Le cache baisse le prix, pas la latence ni la taille du contexte.
+→ D'où l'idée : et si le modèle écrivait un programme ?</aside>
   </section>
 
   <!-- 3 · L'IDÉE -->
-  <section class="slide" data-title="D'où vient l'idée" data-time="3:00">
+  <section class="slide" data-title="D'où vient l'idée" data-time="1:40">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-lightbulb"/></svg> L'idée</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><span style="color:inherit">Code Mode : le LLM écrit <span>un programme</span></span></h2>
     <p class="subtitle reveal">Au lieu d'appeler les outils un par un, il écrit un script qui les enchaîne ; seul le résultat final revient dans son contexte.</p>
@@ -534,13 +538,14 @@ Le Code Mode inverse la logique : le modèle écrit un programme qui enchaîne l
       <div class="card glass card--pro reveal"><h3><span class="c-ic"><svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg></span> Claude Code</h3><p class="label label--next">Code Mode · expérimental</p><p>Un seul outil <code>REPL</code> : du JavaScript qui appelle <code>Bash</code>, <code>Read</code>, <code>Edit</code>, MCP… et ne renvoie que la dernière expression.</p></div>
     </div>
     <div class="callout glass reveal">Même mécanique partout : <b>le modèle écrit un programme, l'hôte exécute les appels, seul le résultat revient dans le contexte.</b></div>
-    <aside class="notes">Cloudflare a lancé le terme Code Mode. Anthropic l'a formalisé côté MCP (discovery progressive) et côté API (programmatic tool calling).
-Claude Code l'a intégré en expérimental : CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1.
-Question de la démo : et dans Copilot CLI ?</aside>
+    <aside class="notes">MESSAGE : même idée chez trois acteurs.
+Cloudflare a lancé le terme, Anthropic l'a formalisé (découverte progressive, programmatic tool calling), Claude Code l'a intégré en expérimental.
+Point commun : le modèle écrit le script, l'hôte exécute, seul le résultat revient.
+→ La vraie différence : où tourne le programme.</aside>
   </section>
 
   <!-- 4 · TROIS IMPLÉMENTATIONS -->
-  <section class="slide" data-title="Trois implémentations" data-time="5:00">
+  <section class="slide" data-title="Trois implémentations" data-time="2:40">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-scale-balanced"/></svg> Comparatif</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-layer-group"/></svg></span><span style="color:inherit">Trois implémentations : <span>où s'exécute le programme ?</span></span></h2>
     <p class="subtitle reveal">Dans la session de l'agent (Claude Code, Copilot CLI) ou dans une gateway MCP, côté serveur (reShapr).</p>
@@ -554,13 +559,15 @@ Question de la démo : et dans Copilot CLI ?</aside>
         <tr><td>Secrets</td><td>Ceux de la session</td><td>Ceux de la session</td><td><b>Restent dans la gateway</b></td></tr>
       </tbody>
     </table>
-    <aside class="notes">Point clé : Copilot CLI a déjà l'équivalent du REPL de Claude Code. Il est désactivé par défaut, derrière le réglage programmaticToolCalling.
-reShapr prend l'approche inverse : l'exécution est côté serveur, dans le proxy MCP, sur une API décrite en OpenAPI. Le client n'a besoin que de trois outils MCP.
-Ce n'est pas un dynamic workflow : un workflow orchestre des sous-agents (plus d'appels au modèle), le Code Mode orchestre des outils (moins d'appels).</aside>
+    <aside class="notes">MESSAGE : côté session ou côté serveur.
+Claude Code et Copilot CLI : le programme tourne dans la session de l'agent.
+reShapr : il tourne dans la gateway MCP, et les secrets restent côté serveur.
+À retenir : ce n'est pas un dynamic workflow. Un workflow orchestre des sous-agents (plus de LLM), le Code Mode orchestre des outils (moins de LLM).
+→ Dans Copilot CLI, ça s'appelle run_program.</aside>
   </section>
 
   <!-- 5 · RUN_PROGRAM -->
-  <section class="slide" data-title="run_program" data-time="7:00">
+  <section class="slide" data-title="run_program" data-time="3:40">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-b-github"/></svg> Copilot CLI</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><span style="color:inherit">Dans Copilot CLI : l'outil <span>run_program</span></span></h2>
     <p class="subtitle reveal">Désactivé par défaut, il s'active avec un seul réglage. Chaque appel interne garde les mêmes permissions qu'un appel direct.</p>
@@ -584,12 +591,14 @@ copilot -p <span class="a">"…"</span></pre>
       </div>
     </div>
     <div class="callout glass reveal">Chaque <code>tools.call()</code> passe par <b>les mêmes permissions</b> qu'un appel direct. Le modèle ne voit que le <code>return</code>.</div>
-    <aside class="notes">Aucun skill, aucun serveur à installer : un seul réglage.
-Les appels internes apparaissent dans le flux JSON avec un programToolCallId : c'est ce qui nous permet de les compter.</aside>
+    <aside class="notes">MESSAGE : un seul réglage.
+copilot config programmaticToolCalling true. Désactivé par défaut.
+Chaque tools.call() passe par les mêmes permissions qu'un appel direct : pas de contournement de sécurité.
+→ Comment on a mesuré.</aside>
   </section>
 
   <!-- 6 · PROTOCOLE -->
-  <section class="slide" data-title="Protocole" data-time="8:30">
+  <section class="slide" data-title="Protocole" data-time="4:20">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-microscope"/></svg> Protocole</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-vial-circle-check"/></svg></span><span style="color:inherit">Protocole : <span>seuls les outils changent</span></span></h2>
     <p class="subtitle reveal">Chaque mode est rejoué 5 fois dans un environnement isolé. On mesure la réussite, puis tous les appels au LLM : y compris ceux qui servent à chercher et à écrire le programme.</p>
@@ -602,14 +611,15 @@ Les appels internes apparaissent dans le flux JSON avec un programToolCallId : c
       <div class="card glass reveal"><h3><span class="c-ic"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass-chart"/></svg></span> Mesuré</h3><ul><li><b>Tout</b> le travail est compté : recherche, écriture du programme, exécution, réponse</li><li>Tokens et tours : <code>session-store.db</code></li><li>Appels d'outils : flux <code>--output-format json</code></li><li>Verdict : <code>npm test</code> ou réponse vérifiée</li></ul></div>
     </div>
     <p class="meta-line reveal" data-fill="protocol"></p>
-    <aside class="notes">Pas de skill : la seule différence entre les modes, c'est la liste des outils et, pour les modes « + 1 phrase », une phrase dans le prompt.
-Pour GitHub, la référence est le cas sécurisé : l'agent n'a pas de shell, seulement le MCP GitHub.
-Chaque run part d'un dépôt git neuf dans /tmp : l'agent ne voit pas les autres scénarios.
-Les médianes lissent la variance du modèle.</aside>
+    <aside class="notes">MESSAGE : seuls les outils changent.
+Même prompt, même modèle (Claude Sonnet 5.5), 5 runs par mode, environnement vierge.
+D'abord la réussite : un coût n'a de sens que si la réponse est juste. Ensuite TOUS les appels au LLM, y compris ceux qui cherchent et écrivent le programme.
+On ne compare pas les crédits : ils dépendent du cache.
+→ Première surprise, avant même les démos.</aside>
   </section>
 
   <!-- 7 · LES TROIS MODES -->
-  <section class="slide" data-title="Dispo ou + 1 phrase ?" data-time="9:30">
+  <section class="slide" data-title="Dispo ou + 1 phrase ?" data-time="5:10">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-sitemap"/></svg> Démos 1 et 2 · trois modes</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-equals"/></svg></span><span style="color:inherit">Disponible ne veut pas dire <span>utilisé</span></span></h2>
     <p class="subtitle reveal">Trois façons de lancer la même demande. Entre « dispo » et « + 1 phrase », la seule différence est une phrase ajoutée au prompt.</p>
@@ -635,14 +645,15 @@ Les médianes lissent la variance du modèle.</aside>
       </div>
     </div>
     <div class="callout glass reveal">Disponible ne veut pas dire utilisé : <b>sans consigne, le modèle garde ses habitudes</b>. Une phrase dans le prompt, ou dans les instructions du dépôt, suffit à l'activer.</div>
-    <aside class="notes">C'est le point le plus important des démos 1 et 2.
-« Dispo » : on active programmaticToolCalling, l'outil apparaît dans la liste, et le modèle ne l'utilise jamais (0 run sur 10).
-« + 1 phrase » : même configuration, on ajoute une seule phrase au prompt, et il l'utilise à chaque fois.
-En pratique, cette phrase peut vivre dans .github/copilot-instructions.md pour les tâches répétitives.</aside>
+    <aside class="notes">MESSAGE : disponible ne veut pas dire utilisé.
+Montrer les trois commandes. Entre « dispo » et « + 1 phrase », une seule phrase de différence dans le prompt.
+Chiffre : sans la phrase, 0 run sur 10 utilise run_program. Avec, 10 sur 10.
+En pratique : cette phrase vit dans les instructions du dépôt ou une skill.
+→ Démo 1 : un bug.</aside>
   </section>
 
   <!-- 8 · DÉMO 1 · CE QUI SE PASSE -->
-  <section class="slide" data-title="Démo 1 · ce qui se passe" data-time="11:00">
+  <section class="slide" data-title="Démo 1 · ce qui se passe" data-time="6:20">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-bullseye"/></svg> Démo 1 · pricing · ce que fait l'agent</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-dollar-sign"/></svg></span><span style="color:inherit">Démo 1 · corriger un bug : <span>ce que fait l'agent</span></span></h2>
     <p class="subtitle reveal">Tâche courte : trouver la ligne fautive, la corriger, lancer les tests. Peu d'appels, donc peu de choses à regrouper.</p>
@@ -654,23 +665,27 @@ En pratique, cette phrase peut vivre dans .github/copilot-instructions.md pour l
       <div class="runs__mode mode-ptc-hint">+ 1 phrase</div><div class="chips" data-tools="pricing.ptc-hint"></div><div class="runs__stat" data-stat="pricing:ptc-hint"></div>
     </div>
     <div class="callout glass reveal">Le chemin est déjà court. Avec la phrase, le modèle écrit un programme… <b>pour explorer</b>, puis revient à <code>edit</code> et <code>bash</code>. Il ajoute un tour au lieu d'en retirer.</div>
-    <aside class="notes">applyDiscount renvoie amount * rate au lieu de amount * (1 - rate).
-Sans consigne, « dispo » fait exactement comme le classique.
-Avec la phrase, le premier programme ne fait que lire : il n'a rien à regrouper.</aside>
+    <aside class="notes">MESSAGE : tâche courte, peu à regrouper.
+Un bug d'une ligne dans le calcul de remise : chercher, lire, corriger, tester.
+Avec la phrase, le modèle écrit un programme… juste pour explorer, puis revient aux outils classiques.
+→ Les chiffres.</aside>
   </section>
 
   <!-- 9 · DÉMO 1 · CHIFFRES -->
-  <section class="slide" data-title="Démo 1 · chiffres" data-time="12:30">
+  <section class="slide" data-title="Démo 1 · chiffres" data-time="7:10">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass-chart"/></svg> Démo 1 · pricing · médianes sur 5 runs</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-dollar-sign"/></svg></span><span style="color:inherit">Démo 1 · sur une tâche courte, <span>le Code Mode n'apporte rien</span></span></h2>
     <p class="subtitle reveal">Avec la consigne, le modèle ajoute même un programme d'exploration inutile : un tour de plus pour le même résultat.</p>
     <div class="chart glass reveal" data-chart="pricing"></div>
     <div class="verdict reveal" data-verdict="pricing"></div>
-    <aside class="notes">Sur une tâche de 4 ou 5 appels, le Code Mode n'a rien à regrouper. L'incitation ajoute même un tour d'exploration.</aside>
+    <aside class="notes">MESSAGE : rien à gagner sur une tâche courte.
+5/5 partout. Code Mode : 7 tours au lieu de 5, +46 % de tokens lus.
+À dire : ce n'est pas un échec de l'outil, c'est une tâche où il n'y a rien à regrouper.
+→ Démo 2 : l'inverse, une tâche répétitive.</aside>
   </section>
 
   <!-- 10 · DÉMO 2 · CE QUI SE PASSE -->
-  <section class="slide" data-title="Démo 2 · ce qui se passe" data-time="13:30">
+  <section class="slide" data-title="Démo 2 · ce qui se passe" data-time="7:50">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-bullseye"/></svg> Démo 2 · logging · ce que fait l'agent</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-clock-rotate-left"/></svg></span><span style="color:inherit">Démo 2 · migrer 6 fichiers : <span>ce que fait l'agent</span></span></h2>
     <p class="subtitle reveal">Tâche répétitive : 13 remplacements puis les tests. Un programme peut tout faire en un seul appel.</p>
@@ -682,23 +697,27 @@ Avec la phrase, le premier programme ne fait que lire : il n'a rien à regrouper
       <div class="runs__mode mode-ptc-hint">+ 1 phrase</div><div class="chips" data-tools="logging.ptc-hint"></div><div class="runs__stat" data-stat="logging:ptc-hint"></div>
     </div>
     <div class="callout glass reveal">En classique, les <b>13 <code>edit</code></b> partent en parallèle, mais chaque diff revient au LLM. Avec la phrase, un programme fait <b>toutes les éditions et le test</b>, et ne renvoie qu'un statut par fichier.</div>
-    <aside class="notes">Le classique est déjà malin : il groupe les edit en appels parallèles, d'où peu de tours. Mais tous les résultats reviennent dans le contexte et le modèle écrit chaque appel en tokens de sortie.
-Avec run_program, le modèle s'écrit un helper ed() et boucle : beaucoup moins de tokens de sortie, et un test dans le même tour.</aside>
+    <aside class="notes">MESSAGE : 13 remplacements dans 6 fichiers.
+En classique, le modèle est déjà malin : il lance les 13 edit en parallèle, en un tour. Mais il doit écrire chaque appel en détail et relire chaque diff.
+Avec run_program : un programme, une boucle, puis les tests.
+→ Les chiffres.</aside>
   </section>
 
   <!-- 11 · DÉMO 2 · CHIFFRES -->
-  <section class="slide" data-title="Démo 2 · chiffres" data-time="15:00">
+  <section class="slide" data-title="Démo 2 · chiffres" data-time="8:40">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass-chart"/></svg> Démo 2 · logging · médianes sur 5 runs</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-clock-rotate-left"/></svg></span><span style="color:inherit">Démo 2 · sur une tâche répétitive, <span>le Code Mode accélère</span></span></h2>
     <p class="subtitle reveal">Même réussite, presque deux fois plus rapide, beaucoup moins de texte à générer. En contrepartie, un peu plus de tokens lus.</p>
     <div class="chart glass reveal" data-chart="logging"></div>
     <div class="verdict reveal" data-verdict="logging" data-metric="wallMs"></div>
-    <aside class="notes">Même réussite (5/5), moins de temps, beaucoup moins de tokens de sortie.
-Le nombre de tours ne baisse pas : le classique faisait déjà des appels parallèles. Le gain vient de ce que le LLM n'a plus à écrire ni à relire.</aside>
+    <aside class="notes">MESSAGE : là, ça accélère.
+5/5 partout. Durée −42 %, tokens écrits −63 %.
+Honnêteté : un tour de plus et +33 % de tokens lus. Le gain est sur ce que le modèle génère, la partie lente.
+→ Regardons le programme écrit.</aside>
   </section>
 
   <!-- 9 · CODE GÉNÉRÉ -->
-  <section class="slide" data-title="Le programme écrit" data-time="15:30">
+  <section class="slide" data-title="Le programme écrit" data-time="9:30">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Démo 2 · ce que le modèle a écrit</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg></span><span style="color:inherit">Démo 2 · <span>toute la migration en un appel</span></span></h2>
     <p class="subtitle reveal">Le programme réellement écrit par le modèle : un helper d'édition, une boucle sur les fichiers, puis les tests. Seul un statut par fichier revient.</p>
@@ -712,12 +731,14 @@ Le nombre de tours ne baisse pas : le classique faisait déjà des appels parall
         <div class="callout glass reveal">Le modèle s'est écrit un petit <b>helper <code>ed()</code></b> et boucle sur les fichiers. Les diffs ne remontent pas : seul un statut par fichier, puis la fin de la sortie des tests.</div>
       </div>
     </div>
-    <aside class="notes">C'est le code réel d'un run représentatif. Chemins anonymisés.
-En classique, chaque edit est un tour du modèle avec sa propre réponse à relire.</aside>
+    <aside class="notes">MESSAGE : le modèle s'outille lui-même.
+Pointer le helper ed() et la boucle sur les fichiers, puis le npm test dans le même appel.
+Seul un statut par fichier revient, pas les 13 diffs.
+→ Question légitime : écrire ce code, ça coûte aussi ?</aside>
   </section>
 
   <!-- DÉMO 2 · PHASES -->
-  <section class="slide" data-title="Démo 2 · le coût de chaque phase" data-time="16:00">
+  <section class="slide" data-title="Démo 2 · le coût de chaque phase" data-time="10:20">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass-chart"/></svg> Démo 2 · logging · médianes par phase</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-scale-balanced"/></svg></span><span style="color:inherit">Écrire le programme est compté : <span>où va le temps ?</span></span></h2>
     <p class="subtitle reveal">Chaque appel au LLM est mesuré, y compris la recherche et l'écriture du programme. Tokens lus / <b>écrits</b> et temps du LLM, par phase.</p>
@@ -727,13 +748,16 @@ En classique, chaque edit est un tour du modèle avec sa propre réponse à reli
       <div class="card glass card--pro reveal"><p><b>Écriture</b> : c'est là le gain. Un programme avec une boucle s'écrit en ~3× moins de tokens que 13 <code>edit</code> détaillés.</p></div>
       <div class="card glass reveal"><p><b>Exécution</b> : aucun token LLM, moins d'une seconde. Le programme renvoie un statut, pas les 13 diffs.</p></div>
     </div>
-    <aside class="notes">Question légitime : écrire du code coûte aussi. Oui, et c'est compté : chaque appel au modèle de la session est dans les totaux.
-Le découpage montre que la recherche coûte pareil, que l'exécution ne coûte presque rien, et que tout le gain vient de la phase d'écriture : générer du texte est la partie lente et chère.
-Médianes par phase sur les runs réussis : leur somme peut différer légèrement de la médiane totale.</aside>
+    <aside class="notes">MESSAGE : oui, et c'est compté.
+Lire le tableau par phase :
+· Recherche : identique dans les deux modes.
+· Écriture : 2 508 tokens et 12,6 s en classique, 743 tokens et 4,1 s avec run_program. C'est là tout le gain.
+· Exécution : moins d'une seconde, zéro token LLM.
+→ Démo 3 : un vrai cas, sur GitHub.</aside>
   </section>
 
   <!-- 10 · DÉMO 3 LE CAS -->
-  <section class="slide" data-title="Démo 3 · le cas GitHub" data-time="17:30">
+  <section class="slide" data-title="Démo 3 · le cas GitHub" data-time="11:30">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-b-github"/></svg> Démo 3 · github</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span style="color:inherit">Démo 3 · « Quelles issues dois-je <span>développer</span> ? »</span></h2>
     <p class="subtitle reveal">Mes issues ouvertes assignées qui n'ont ni PR ouverte ni PR mergée. Il faut lire la timeline de chaque issue : 1 + N appels.</p>
@@ -754,12 +778,15 @@ Médianes par phase sur les runs réussis : leur somme peut différer légèreme
       </div>
     </div>
     <p class="small reveal">Données réelles, dépôts anonymisés (acme/…)</p>
-    <aside class="notes">Cas réel : mes issues assignées. Une issue a déjà une PR ouverte, une autre a eu une PR fermée sans merge : elle reste à faire.
-Il faut 1 + 5 appels. C'est le cas d'école pour un Code Mode : une boucle, un filtre, un petit résultat.</aside>
+    <aside class="notes">MESSAGE : un cas N + 1 réel.
+« Quelles issues dois-je développer ? » : mes issues assignées sans PR ouverte ni mergée.
+Il faut lire la timeline de chaque issue : 1 + 5 appels.
+Le piège : une PR fermée sans merge ne compte pas.
+→ Mais d'abord, quelle est la bonne référence ?</aside>
   </section>
 
   <!-- 11 · LA BASE SANS SHELL -->
-  <section class="slide" data-title="Démo 3 · la base sans shell" data-time="19:00">
+  <section class="slide" data-title="Démo 3 · la base sans shell" data-time="12:30">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-scale-balanced"/></svg> Démo 3 · la référence</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg></span><span style="color:inherit">Démo 3 · la référence : <span>un agent sans shell</span></span></h2>
     <p class="subtitle reveal">En entreprise, bash est souvent interdit à l'agent. On compare donc au MCP GitHub, où le LLM fait lui-même la boucle, un tour par appel.</p>
@@ -776,13 +803,15 @@ Il faut 1 + 5 appels. C'est le cas d'école pour un Code Mode : une boucle, un f
       </tbody>
     </table>
     <div class="callout glass reveal">La vraie question : <b>sans shell, le Code Mode évite-t-il les N + 1 tours du LLM ?</b> La référence des graphiques suivants est donc <b>MCP GitHub</b>.</div>
-    <aside class="notes">Beaucoup d'équipes désactivent bash pour les agents : trop de surface d'attaque. Il reste alors le MCP GitHub, un outil par opération : le LLM doit faire lui-même la boucle, un tour par issue.
-Deux façons de rendre la boucle programmable sans shell : run_program par-dessus les outils MCP (côté client), ou reShapr en mode CODE (côté serveur).
-reShapr propose deux façons de mettre la boucle côté serveur : le Code Mode, où le LLM écrit le script à chaque fois, et le Custom Tool, où l'auteur de l'API l'écrit une fois, le revoit et l'expose comme une action métier.</aside>
+    <aside class="notes">MESSAGE : en entreprise, pas de shell.
+Avec bash, l'agent fait déjà une boucle autour de gh : le shell est un REPL.
+Beaucoup d'équipes l'interdisent. La référence est donc le MCP GitHub, où le LLM fait la boucle, un tour par appel.
+Survoler le tableau : chaque ligne dit qui fait la boucle.
+→ reShapr propose de la faire côté serveur.</aside>
   </section>
 
   <!-- 12 · RESHAPR -->
-  <section class="slide" data-title="reShapr Code Mode" data-time="20:30">
+  <section class="slide" data-title="reShapr Code Mode" data-time="13:30">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-diagram-project"/></svg> Démo 3 · reShapr</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-puzzle-piece"/></svg></span><span style="color:inherit">reShapr : l'API GitHub exposée en <span>Code Mode</span></span></h2>
     <p class="subtitle reveal">La gateway transforme l'OpenAPI GitHub en serveur MCP. En mode Code, elle expose 3 outils et exécute chez elle le programme écrit par le LLM.</p>
@@ -818,13 +847,14 @@ reShapr propose deux façons de mettre la boucle côté serveur : le Code Mode, 
       <div class="card glass reveal"><p><b>Exécution côté serveur</b> : ni shell ni SDK côté agent, juste du MCP.</p></div>
       <div class="card glass reveal"><p><b>Gouverné</b> : surface d'API choisie, jeton hors de la session, limites d'exécution, audit.</p></div>
     </div>
-    <aside class="notes">reShapr importe l'OpenAPI de GitHub (filtré à 13 opérations issues / PR / checks), crée un plan en mode CODE et l'expose.
-Copilot CLI se branche avec --additional-mcp-config. Le jeton GitHub n'est jamais dans la session : la gateway résout ${env:GITHUB_TOKEN}.
-Derrière un proxy TLS d'entreprise, il faut ajouter son autorité racine au truststore Java de la gateway.</aside>
+    <aside class="notes">MESSAGE : l'API GitHub en trois outils MCP.
+reShapr transforme l'OpenAPI GitHub en serveur MCP. En mode CODE, il expose search_tools, get_api_types et execute_code.
+Le programme tourne dans la gateway, le jeton GitHub ne quitte jamais le serveur.
+→ Ce que le modèle a écrit.</aside>
   </section>
 
   <!-- 16 · CODE RESHAPR -->
-  <section class="slide" data-title="Le script reShapr" data-time="26:30">
+  <section class="slide" data-title="Le script reShapr" data-time="14:30">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Démo 3 · ce que le modèle a écrit</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg></span><span style="color:inherit">reShapr Code Mode : <span>le programme écrit par le modèle</span></span></h2>
     <p class="subtitle reveal">Un seul execute_code liste les issues, lit les 5 timelines et trie. Le travail est fait… mais l'agent ne s'arrête pas là.</p>
@@ -835,27 +865,31 @@ Derrière un proxy TLS d'entreprise, il faut ajouter son autorité racine au tru
         <div class="card glass card--con reveal"><h3><span class="c-ic"><svg class="ic" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg></span> Ce qui ajoute des tours</h3><ul><li>2 à 3 tours de découverte (<code>search_tools</code>, <code>get_api_types</code>)</li><li>Des <code>execute_code</code> de vérification</li></ul></div>
       </div>
     </div>
-    <aside class="notes">Code réel d'un run reShapr : api.get_issues puis une timeline par issue, filtrées dans le sandbox.
-Piste : un prompt MCP ou des descriptions plus directives pour cibler la découverte.</aside>
+    <aside class="notes">MESSAGE : un seul execute_code fait le travail.
+Liste des issues, 5 timelines, tri : tout dans la gateway.
+Le travail est fait… mais l'agent ne s'arrête pas là.
+→ Voyons pourquoi.</aside>
   </section>
 
   <!-- RESHAPR · LES TOURS -->
-  <section class="slide" data-title="Démo 3 · où passent les tours" data-time="24:00">
+  <section class="slide" data-title="Démo 3 · où passent les tours" data-time="15:20">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-microscope"/></svg> Démo 3 · reShapr Code Mode · run le plus long</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span><span style="color:inherit">Pourquoi autant de tours ? <span>Un seul fait le vrai travail</span></span></h2>
     <p class="subtitle reveal">Trace du run le plus long : réflexe shell, découverte de l'API, scripts en erreur et vérifications coûtent chacun un tour complet.</p>
     <table class="table trace glass reveal" data-trace="github.reshapr.worst"></table>
     <p class="lede reveal" data-trace-sum="github.reshapr.worst"></p>
-    <aside class="notes">Trace réelle du run reShapr Code Mode le plus long.
-1. Réflexe : le modèle tente gh, refusé (bash exclu).
-2 à 4. Découverte : search_tools sans filtre (tous les schémas), puis par nom, puis get_api_types.
-5. Le vrai travail : un execute_code qui boucle sur les issues et les timelines.
-Ensuite : le modèle doute du cas #89 (PR fermée sans merge) et relance des scripts de vérification.
-Chaque tour renvoie environ 24 k tokens de contexte : c'est là que part la consommation.</aside>
+    <aside class="notes">MESSAGE : 11 tours pour 1 tour utile.
+Dérouler la trace :
+· réflexe gh, refusé (pas de shell) ;
+· 3 tours de découverte de l'API ;
+· le vrai travail ;
+· scripts en erreur, puis vérifications parce que le cas #89 le fait douter.
+Chaque tour relit ~24 k tokens. C'est ça, la facture.
+→ Et si on lui expliquait ?</aside>
   </section>
 
   <!-- RESHAPR · ACCOMPAGNÉ -->
-  <section class="slide" data-title="Démo 3 · accompagner le modèle" data-time="25:30">
+  <section class="slide" data-title="Démo 3 · accompagner le modèle" data-time="16:40">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-graduation-cap"/></svg> Démo 3 · le travail d'optimisation</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-lightbulb"/></svg></span><span style="color:inherit">Le travail d'optimisation : <span>guider le Code Mode</span></span></h2>
     <p class="subtitle reveal">Même serveur, même prompt. Un fichier d'instructions donne l'API et la méthode : plus de découverte, plus de vérification.</p>
@@ -886,13 +920,14 @@ search_tools ni get_api_types.
         <div class="callout glass reveal">Même serveur, même prompt, même modèle. Seule différence : <b>un fichier d'instructions</b> qui dit ce que la découverte et la vérification cherchaient à deviner.</div>
       </div>
     </div>
-    <aside class="notes">Le guide est copié en AGENTS.md dans le dossier de travail : Copilot CLI le charge comme instructions du dépôt. Une skill ferait le même travail.
-Il ne donne pas la réponse : il donne la connaissance de l'API (les deux opérations et comment repérer une PR liée) et la méthode (un seul script, pas de vérification).
-C'est le travail d'optimisation : sans lui, le Code Mode dépense ses tours à deviner.</aside>
+    <aside class="notes">MESSAGE : le travail d'optimisation.
+Même serveur, même prompt. Juste un AGENTS.md : les deux opérations utiles et la méthode (un script, pas de vérification). Une skill ferait pareil.
+Chiffre : 8 → 2 tours, −77 % de tokens lus, −59 % de durée, toujours 5/5.
+→ Et si l'auteur de l'API écrivait le script lui-même ?</aside>
   </section>
 
   <!-- RESHAPR · CUSTOM TOOL -->
-  <section class="slide" data-title="Code Mode ou Custom Tool ?" data-time="21:30">
+  <section class="slide" data-title="Code Mode ou Custom Tool ?" data-time="18:00">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-puzzle-piece"/></svg> Démo 3 · reShapr Custom Tool</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg></span><span style="color:inherit">Alternative reShapr : <span>un outil métier tout prêt</span></span></h2>
     <p class="subtitle reveal">Un Custom Tool fait le même travail avec un script écrit et revu une fois par l'auteur de l'API. Le LLM n'a plus qu'un appel à faire.</p>
@@ -922,13 +957,14 @@ C'est le travail d'optimisation : sans lui, le Code Mode dépense ses tours à d
         </tbody>
       </table>
     </div>
-    <aside class="notes">C'est la raison d'être de reShapr : transformer une API en actions pensées pour un agent.
-Le Custom Tool mutualise la recherche, les 5 timelines et le filtre dans un seul appel MCP. Les opérations brutes ne sont même pas exposées.
-Le Code Mode garde son intérêt pour les questions ouvertes, celles qu'on n'a pas anticipées.</aside>
+    <aside class="notes">MESSAGE : un outil métier, un appel.
+Custom Tool reShapr : le script est écrit et revu une fois, exposé comme une action. Les opérations brutes ne sont même pas visibles.
+Code Mode = questions ouvertes. Custom Tool = actions prévues.
+→ Le bilan de la démo 3.</aside>
   </section>
 
   <!-- 13 · RÉSULTATS GITHUB -->
-  <section class="slide" data-title="Démo 3 · résultats" data-time="22:00">
+  <section class="slide" data-title="Démo 3 · résultats" data-time="19:10">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass-chart"/></svg> Démo 3 · résultats · référence MCP GitHub</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-scale-balanced"/></svg></span><span style="color:inherit">Démo 3 · le bilan : <span>réussite, tours, tokens, durée</span></span></h2>
     <p class="subtitle reveal">Référence : MCP GitHub sans shell. Les médianes portent sur les runs réussis : un coût n'a de sens que si la réponse est juste.</p>
@@ -937,14 +973,14 @@ Le Code Mode garde son intérêt pour les questions ouvertes, celles qu'on n'a p
       <div class="verdict reveal" data-vs="github:reshapr-guided:reshapr"></div>
       <div class="verdict reveal" data-verdict="github" data-base="github-mcp" data-candidates="github-mcp-ptc,reshapr,reshapr-guided,reshapr-custom"></div>
     </div>
-    <aside class="notes">La référence est MCP GitHub sans shell. Il est déjà efficace : le modèle lance les appels en parallèle et les outils MCP renvoient des réponses compactes.
-Les tours, tokens et durées sont des médianes sur les runs réussis uniquement : un coût n'a pas de sens si la réponse est fausse.
-reShapr Custom Tool : un seul appel métier, aucune découverte d'API, aucun code à écrire pour le LLM.
-reShapr Code Mode : la boucle est dans la gateway, mais 2 à 3 tours de découverte et des vérifications mangent le gain.</aside>
+    <aside class="notes">MESSAGE : réussite d'abord, puis tours.
+Lire de haut en bas : seul bash + gh rate 1 run sur 5 (une issue oubliée).
+Référence MCP GitHub : 5 tours. Code Mode brut : 8. Accompagné : 2. Custom Tool : 2, le plus rapide (8 s).
+→ Ce qui se passe appel par appel.</aside>
   </section>
 
   <!-- 14 · SÉQUENCES -->
-  <section class="slide" data-title="Démo 3 · les appels" data-time="23:30">
+  <section class="slide" data-title="Démo 3 · les appels" data-time="20:30">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg> Démo 3 · ce que fait l'agent</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-sitemap"/></svg></span><span style="color:inherit">Démo 3 · <span>les appels d'outils</span> de chaque mode</span></h2>
     <p class="subtitle reveal">Run médian de chaque mode. Chaque appel, ou groupe d'appels parallèles, coûte un tour de LLM. Les outils barrés ont été refusés.</p>
@@ -958,12 +994,13 @@ reShapr Code Mode : la boucle est dans la gateway, mais 2 à 3 tours de découve
       <div class="seq__mode mode-reshapr-custom">reShapr Custom Tool</div><div class="chips" data-tools="github.reshapr-custom"></div>
     </div>
     <p class="small reveal">Run médian de chaque mode. Les outils barrés ont été refusés (exclus).</p>
-    <aside class="notes">Avec bash, l'agent écrit une boucle autour de gh : le shell est déjà un REPL.
-Sans shell, il faut un appel MCP par issue, donc un tour de LLM par issue, sauf si un Code Mode prend la boucle.</aside>
+    <aside class="notes">MESSAGE : un appel = un tour.
+Balayer les séquences : la longueur de chaque ligne, c'est le nombre de tours.
+→ Pourquoi les tours pèsent autant.</aside>
   </section>
 
   <!-- 15 · POURQUOI ÇA COÛTE -->
-  <section class="slide" data-title="Démo 3 · d'où viennent les tokens" data-time="25:00">
+  <section class="slide" data-title="Démo 3 · d'où viennent les tokens" data-time="21:10">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-dollar-sign"/></svg> Démo 3 · d'où viennent les tokens</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-magnifying-glass-chart"/></svg></span><span style="color:inherit">Ce qui pèse, ce n'est pas la réponse : <span>c'est le nombre de tours</span></span></h2>
     <p class="subtitle reveal">Chaque tour relit environ 24 k tokens de contexte fixe. Tokens d'entrée ≈ tours × contexte : moins de tours, moins de consommation.</p>
@@ -976,13 +1013,14 @@ Sans shell, il faut un appel MCP par issue, donc un tour de LLM par issue, sauf 
 
       </div>
     </div>
-    <aside class="notes">Lecture : tokens d'entrée ≈ nombre de tours × contexte fixe (environ 23 à 27 k tokens par tour).
-Le Custom Tool supprime la découverte et la boucle côté LLM : il ne reste que le tour d'appel et le tour de réponse.
-Les tours, tokens et durées sont mesurés sur les runs réussis uniquement.</aside>
+    <aside class="notes">MESSAGE : ce n'est pas la réponse, c'est le nombre de tours.
+Contexte par tour : ~24 k partout. Réponses d'outils : quelques k au plus.
+Tokens lus ≈ tours × contexte. Moins de tours = moins de consommation.
+→ Ce qu'on en retient.</aside>
   </section>
 
   <!-- 14 · ENSEIGNEMENTS -->
-  <section class="slide" data-title="Enseignements" data-time="26:00">
+  <section class="slide" data-title="Enseignements" data-time="22:10">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-graduation-cap"/></svg> Enseignements</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-lightbulb"/></svg></span><span style="color:inherit">Enseignements : <span>quand le Code Mode aide</span></span></h2>
     <p class="subtitle reveal">Ce n'est pas magique : il paie sur les tâches répétitives, et seulement si le modèle sait quoi faire.</p>
@@ -998,12 +1036,14 @@ Les tours, tokens et durées sont mesurés sur les runs réussis uniquement.</as
         <li>Sans consigne : le modèle <b>ne choisit pas</b> <code>run_program</code> seul</li>
         <li>Découverte d'API en plusieurs tours : elle mange le gain</li></ul></div>
     </div>
-    <aside class="notes">Message principal : ce n'est pas magique, c'est un outil de plus. Il brille sur les tâches répétitives et les agrégations.
-Le levier le plus simple dans Copilot CLI : activer programmaticToolCalling et ajouter une phrase dans les instructions du dépôt pour les tâches répétitives.</aside>
+    <aside class="notes">MESSAGE : ce n'est pas magique.
+Ça aide : tâches répétitives, action métier stable, agent sans shell.
+Ça n'aide pas : tâches courtes, modèle qui parallélise déjà, découverte non guidée.
+→ Bilan en trois points.</aside>
   </section>
 
   <!-- BILAN · CODE MODE BRUT -->
-  <section class="slide" data-title="Bilan · Code Mode sans accompagnement" data-time="28:30">
+  <section class="slide" data-title="Bilan · Code Mode sans accompagnement" data-time="23:00">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-compass-drafting"/></svg> Bilan · 1/4</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-lightbulb"/></svg></span><span style="color:inherit">Code Mode sans accompagnement : <span>pour l'imprévu</span></span></h2>
     <p class="subtitle reveal">Seul, il paie sa découverte de l'API à chaque demande. Il reste intéressant quand on ne peut pas préparer la tâche à l'avance.</p>
@@ -1020,12 +1060,14 @@ Le levier le plus simple dans Copilot CLI : activer programmaticToolCalling et a
         <li>Résultats <b>ambigus</b> : le modèle doute et relance des vérifications</li>
         <li>Quand le modèle sait déjà lancer ses appels <b>en parallèle</b></li></ul></div>
     </div>
-    <aside class="notes">Mesuré en démo 3 : brut 8 tours médians (jusqu'à 11), accompagné 2 tours. Le brut n'a donc de sens que si on ne peut pas écrire le guide : questions imprévues, exploration, analyse ponctuelle.
-Son vrai atout reste de garder les gros résultats hors du contexte.</aside>
+    <aside class="notes">MESSAGE : le Code Mode brut sert l'imprévu.
+Questions ouvertes, gros volumes à filtrer (logs, traces), plusieurs serveurs à chaîner, catalogues de centaines d'outils.
+Pas pour une tâche qui revient : là, on écrit un guide.
+→ Comment choisir.</aside>
   </section>
 
   <!-- BILAN · NIVEAUX -->
-  <section class="slide" data-title="Bilan · choisir le bon niveau" data-time="29:30">
+  <section class="slide" data-title="Bilan · choisir le bon niveau" data-time="24:00">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-layer-group"/></svg> Bilan · 2/4</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-scale-balanced"/></svg></span><span style="color:inherit">Le gain vient de <span>ce qu'on prépare</span>, pas de l'outil seul</span></h2>
     <p class="subtitle reveal">Plus la tâche est connue d'avance, plus on peut déplacer le travail hors du LLM. Chiffres de la démo 3, sans shell, 5/5 réussis partout.</p>
@@ -1039,12 +1081,14 @@ Son vrai atout reste de garder les gros résultats hors du contexte.</aside>
       </tbody>
     </table>
     <div class="callout glass reveal">Le Code Mode est un <b>moteur</b>. Ce qui fait la performance, c'est le <b>travail d'optimisation</b> autour : connaître l'API, donner une méthode, ou figer l'action dans un outil.</div>
-    <aside class="notes">Lecture en escalier : on commence par le Code Mode brut pour explorer, on écrit un guide quand la tâche revient, on fige un Custom Tool quand elle devient une action métier stable.
-Les chiffres sont ceux de la démo 3 (médianes sur runs réussis).</aside>
+    <aside class="notes">MESSAGE : le gain vient de ce qu'on prépare.
+Escalier : explorer en Code Mode brut → guider quand la tâche revient → figer un Custom Tool quand elle devient une action métier.
+Phrase à dire : « Le Code Mode est un moteur, la performance vient du travail d'optimisation. »
+→ Projetons ça sur un scénario plus ambitieux.</aside>
   </section>
 
   <!-- BILAN · PROJECTION -->
-  <section class="slide" data-title="Bilan · projection PR pixel perfect" data-time="30:30">
+  <section class="slide" data-title="Bilan · projection PR pixel perfect" data-time="25:00">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg> Bilan · 3/4 · projection, non mesurée</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-diagram-project"/></svg></span><span style="color:inherit">Et avec Figma, Playwright et GitHub <span>?</span></span></h2>
     <p class="subtitle reveal">Scénario fictif : capturer l'attendu Figma, le réel avec Playwright, surligner le diff pixel, ouvrir une PR avec les deux images. On compte les appels, pas les tokens.</p>
@@ -1067,16 +1111,16 @@ Les chiffres sont ceux de la démo 3 (médianes sur runs réussis).</aside>
       </tfoot>
     </table>
     <p class="small reveal">* Mesuré : avec <code>filename</code>, Playwright écrit la capture et ne renvoie que 65 tokens ; sans, l'image revient au modèle (~1 229 tokens), même dans <code>run_program</code>. Le diff ne coûte aucun token : c'est du code qui compare les pixels, pas le modèle qui regarde. Si l'on veut un jugement visuel (« l'écart est-il acceptable ? »), il faut 1 image lue. Code Mode brut : ajouter les tours de découverte et de vérification (3 à 6 en démo 3).</p>
-    <aside class="notes">Projection, pas une mesure. On compte des appels et des tours, pas des tokens.
-Outils classiques : chaque appel est un tour, car chaque étape dépend de la précédente. Figma et Playwright sont indépendants : avec du parallélisme on peut gagner 2 tours.
-Images : une capture renvoyée par un outil entre dans l'historique et sera relue à chaque tour suivant. Avec les outils classiques, 2 captures entrent dans le contexte.
-Vérifié (npm run footprint) : Playwright browser_take_screenshot renvoie l'image (1280×720, ~1 229 tokens) ; avec filename, il écrit le fichier et ne renvoie que 65 tokens de texte. Figma (Framelink) download_figma_images écrit aussi sur disque d'après sa déclaration (non exécuté : clé API requise). Dans run_program, une image renvoyée par un outil est montrée au modèle, pas au JavaScript.
-GitHub : l'API ne permet pas d'attacher une image à une PR ; on committe les images dans la branche et la description les référence.
-Code Mode brut : d'après la démo 3, il faut compter en plus 3 à 6 tours de découverte et de vérification.</aside>
+    <aside class="notes">MESSAGE : on compte, on n'estime pas.
+Scénario fictif : capture Figma de l'attendu, capture Playwright du réel, diff pixel, PR GitHub.
+9 appels : 10 tours en classique, 3 tours en Code Mode guidé.
+Vérifié : Playwright renvoie l'image (~1 229 tokens) sauf si on lui donne un fichier (65 tokens). Le diff, c'est du code : zéro token.
+GitHub ne permet pas d'attacher une image à une PR : on les pousse dans la branche.
+→ Voyons-le en mouvement.</aside>
   </section>
 
   <!-- BILAN · CARTE 2D -->
-  <section class="slide" data-title="Bilan · la même PR, appel par appel" data-time="31:30" data-map="1">
+  <section class="slide" data-title="Bilan · la même PR, appel par appel" data-time="26:20" data-map="1">
     <div class="kicker reveal kicker--warn"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg> Bilan · 4/4 · la même PR, appel par appel</div>
     <h2 class="reveal"><span class="h-ic h-ic--warn"><svg class="ic" aria-hidden="true"><use href="#i-sitemap"/></svg></span><span style="color:inherit">Chaque retour au LLM, <span>c'est un tour</span></span></h2>
     <p class="subtitle reveal">Le LLM au centre, les serveurs MCP autour. En classique, chaque appel repasse par le LLM. En Code Mode, le programme fait la tournée des serveurs et ne revient qu'une fois.</p>
@@ -1097,14 +1141,15 @@ Code Mode brut : d'après la démo 3, il faut compter en plus 3 à 6 tours de d�
         <p class="small" id="mp-step" style="min-height:3em">&nbsp;</p>
       </div>
     </div>
-    <aside class="notes">Animation des étapes de la slide précédente. Sous chaque serveur : nombre d'outils et tokens de leurs déclarations, mesurés (npm run footprint, tokenizer o200k, approximation de celui de Claude).
-Sur les retours : tokens mesurés de la réponse quand on a pu exécuter l'appel (Playwright). Figma et GitHub ne sont pas exécutés : pas de chiffre.
-Outils classiques : 10 tours, et la capture Playwright revient en image (~1 229 tokens). Code Mode + guide : 3 tours, capture écrite dans un fichier (65 tokens).
-Compteur « déclarations relues » : si les 3 serveurs sont déclarés d'emblée, leurs 15,7 k tokens de déclarations sont relus à chaque tour. Copilot CLI les charge en différé, ce qui réduit ce coût au prix d'un tour de recherche.</aside>
+    <aside class="notes">MESSAGE : chaque retour au LLM est un tour.
+Lancer « Outils classiques » : laisser tourner, montrer l'image orange qui entre dans le contexte. 10 tours.
+Cliquer « Code Mode + guide » : le programme fait la tournée, 3 tours, 0 image.
+Sous chaque serveur, son empreinte mesurée : Figma 0,9 k, Playwright 4,1 k, GitHub 10,7 k. Déclarés d'emblée, ils sont relus à chaque tour : 157 k contre 47 k.
+→ Tout est rejouable.</aside>
   </section>
 
   <!-- 15 · REPRODUIRE -->
-  <section class="slide" data-title="Reproduire" data-time="28:00">
+  <section class="slide" data-title="Reproduire" data-time="27:50">
     <div class="kicker reveal"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg> Reproduire</div>
     <h2 class="reveal"><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><span style="color:inherit">Tout est <span>rejouable</span></span></h2>
     <p class="subtitle reveal">Le dépôt contient les scénarios, le bench, les traces brutes et ce deck généré à partir des résultats.</p>
@@ -1119,11 +1164,14 @@ npm run reshapr:setup   <span class="c"># Code Mode + Custom Tool</span>
 RESHAPR_MCP_URL=… RESHAPR_CUSTOM_MCP_URL=… \
   npm run bench -- --scenarios github --reps 5</pre></div>
     </div>
-    <aside class="notes">Le README détaille chaque étape, y compris le truststore pour un réseau d'entreprise avec interception TLS.</aside>
+    <aside class="notes">MESSAGE : ne me croyez pas, rejouez.
+Le dépôt contient les scénarios, le bench, les traces brutes et ce deck généré à partir des résultats.
+npm run bench, npm run report, npm run footprint.
+→ Merci.</aside>
   </section>
 
   <!-- 16 · MERCI -->
-  <section class="slide slide--photo slide--center" data-title="Merci" data-time="29:30">
+  <section class="slide slide--photo slide--center" data-title="Merci" data-time="28:30">
     <h1 class="reveal">Merci <span>!</span></h1>
     <p class="lede reveal">DEGODEZ Sébastien · Staff Engineer</p>
     <div class="sources glass reveal" style="max-width:1400px">
@@ -1134,7 +1182,9 @@ RESHAPR_MCP_URL=… RESHAPR_CUSTOM_MCP_URL=… \
       <a href="https://reshapr.io/docs/how-to-guides/use-code-mode/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg> reShapr — Use Code Mode</a>
       <a href="https://github.com/github/copilot-cli" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-b-github"/></svg> GitHub Copilot CLI</a>
     </div>
-    <aside class="notes">Merci. Le dépôt contient le bench, les traces brutes et ce deck généré à partir des résultats.</aside>
+    <aside class="notes">MESSAGE : à retenir en une phrase.
+« Le Code Mode ne fait pas gagner tout seul : il faut lui dire quoi faire. Mesurez la réussite d'abord, puis les tours. »
+Questions : ~1 min 30.</aside>
   </section>
 
   <div class="foot" id="foot">
@@ -12227,7 +12277,11 @@ RESHAPR_MCP_URL=… RESHAPR_CUSTOM_MCP_URL=… \
     var cur = 0;
     setInterval(function () {
       var el = document.getElementById('sp-time');
-      el.innerHTML = fmt(start ? Math.floor((Date.now() - start) / 1000) : 0) + '<small>cible : ' + (data[cur].time || '—') + ' / 30:00</small>';
+      var toSec = function (t) { var p = String(t || '0:00').split(':'); return (+p[0]) * 60 + (+p[1] || 0); };
+      var next = data[cur + 1] ? toSec(data[cur + 1].time) : 30 * 60;
+      var elapsed = start ? Math.floor((Date.now() - start) / 1000) : 0;
+      el.innerHTML = fmt(elapsed) + '<small>début prévu ' + (data[cur].time || '—') + ' · durée ' + fmt(next - toSec(data[cur].time)) + ' · fin ' + fmt(next) + ' / 30:00</small>';
+      el.classList.toggle('late', !!start && elapsed > next + 30);
     }, 1000);
     var showSp = function (i) {
       cur = i; if (i > 0 && !start) start = Date.now();
