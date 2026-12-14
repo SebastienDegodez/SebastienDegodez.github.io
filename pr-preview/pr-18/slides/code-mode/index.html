@@ -773,11 +773,11 @@ Lire le tableau par phase :
       <table class="table issues glass reveal">
         <thead><tr><th>Issue assignée</th><th>PR liée</th><th>À faire ?</th></tr></thead>
         <tbody>
-          <tr><td>review-bot#267</td><td>#268 ouverte</td><td class="ko">non</td></tr>
-          <tr><td>observability-poc#89</td><td>#101 fermée sans merge</td><td class="ok">oui</td></tr>
-          <tr><td>platform-docs#74</td><td>aucune</td><td class="ok">oui</td></tr>
-          <tr><td>platform-docs#58</td><td>aucune</td><td class="ok">oui</td></tr>
-          <tr><td>platform-docs#39</td><td>aucune</td><td class="ok">oui</td></tr>
+          <tr><td>microcks-cli#267</td><td>#268 ouverte</td><td class="ko">non</td></tr>
+          <tr><td>microcks-testcontainers-java#89</td><td>#101 fermée sans merge</td><td class="ok">oui</td></tr>
+          <tr><td>microcks#74</td><td>aucune</td><td class="ok">oui</td></tr>
+          <tr><td>microcks#58</td><td>aucune</td><td class="ok">oui</td></tr>
+          <tr><td>microcks#39</td><td>aucune</td><td class="ok">oui</td></tr>
         </tbody>
       </table>
       <div class="stack">
@@ -785,7 +785,7 @@ Lire le tableau par phase :
         <div class="card glass card--pro reveal"><h3><span class="c-ic"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span> Vérifié</h3><p>Réponse attendue calculée par le bench, comparée au bloc JSON final de l'agent.</p></div>
       </div>
     </div>
-    <p class="small reveal">Données réelles, dépôts anonymisés (acme/…)</p>
+    <p class="small reveal">Données réelles, noms de dépôts remplacés par des exemples Microcks</p>
     <aside class="notes">MESSAGE : un cas N + 1 réel.
 « Quelles issues dois-je développer ? » : mes issues assignées sans PR ouverte ni mergée.
 Il faut lire la timeline de chaque issue : 1 + 5 appels.
@@ -1211,7 +1211,7 @@ Questions : ~1 min 30.</aside>
 </div>
 
 <script id="results" type="application/json">{
-  "generatedAt": "2026-12-14T13:35:17.559Z",
+  "generatedAt": "2026-12-14T15:15:53.764Z",
   "model": "claude-sonnet-5.5",
   "summary": [
     {
@@ -1521,7 +1521,7 @@ Questions : ~1 min 30.</aside>
         {
           "id": "2026-12-14T12-47-44-325Z_github_classic_1",
           "missing": [
-            "acme/platform-docs#39"
+            "microcks/microcks#39"
           ],
           "extra": []
         }
@@ -1964,7 +1964,7 @@ Questions : ~1 min 30.</aside>
         ],
         "program": {
           "tool": "run_program",
-          "code": "const issues=[[\"acme/review-bot\",267],[\"acme/platform-docs\",74],[\"acme/platform-docs\",58],[\"acme/observability-poc\",89],[\"acme/platform-docs\",39]];\nconst out=[];\nfor(const [r,n] of issues){\nconst q=`query{repository(owner:\"${r.split('/')[0]}\",name:\"${r.split('/')[1]}\"){issue(number:${n}){timelineItems(first:100,itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT]){nodes{__typename ... on CrossReferencedEvent{willCloseTarget source{... on PullRequest{number state}}} ... on ConnectedEvent{subject{... on PullRequest{number state}}}}}}}}`;\nconst x=await tools.call(\"bash\",{command:`gh api graphql -f query='${q}' --jq '.data.repository.issue.timelineItems.nodes|tostring'`,description:\"Linked PRs \"+r+n});\nout.push(r+\"#\"+n+\" \"+x.content);}\nreturn out;"
+          "code": "const issues=[[\"microcks/microcks-cli\",267],[\"microcks/microcks\",74],[\"microcks/microcks\",58],[\"microcks/microcks-testcontainers-java\",89],[\"microcks/microcks\",39]];\nconst out=[];\nfor(const [r,n] of issues){\nconst q=`query{repository(owner:\"${r.split('/')[0]}\",name:\"${r.split('/')[1]}\"){issue(number:${n}){timelineItems(first:100,itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT]){nodes{__typename ... on CrossReferencedEvent{willCloseTarget source{... on PullRequest{number state}}} ... on ConnectedEvent{subject{... on PullRequest{number state}}}}}}}}`;\nconst x=await tools.call(\"bash\",{command:`gh api graphql -f query='${q}' --jq '.data.repository.issue.timelineItems.nodes|tostring'`,description:\"Linked PRs \"+r+n});\nout.push(r+\"#\"+n+\" \"+x.content);}\nreturn out;"
         }
       },
       "github-mcp": {
@@ -1993,7 +1993,7 @@ Questions : ~1 min 30.</aside>
         ],
         "program": {
           "tool": "run_program",
-          "code": "const L=[[\"acme\",\"review-bot\",267],[\"acme\",\"platform-docs\",74],[\"acme\",\"platform-docs\",58],[\"acme\",\"observability-poc\",89],[\"acme\",\"platform-docs\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nconst i=x.structuredContent?.issue;out.push([r,n,i?.state,i?.closed_by_pull_requests]);\nconst t=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`${n} in:title,body`,owner:o,repo:r,fields:[\"number\",\"title\",\"state\",\"body\"]});\nout.push((t.structuredContent?.items||[]).map(p=>[p.number,p.state,p.title,(p.body||\"\").includes(\"#\"+n)]));}\nreturn out;"
+          "code": "const L=[[\"microcks\",\"microcks-cli\",267],[\"microcks\",\"microcks\",74],[\"microcks\",\"microcks\",58],[\"microcks\",\"microcks-testcontainers-java\",89],[\"microcks\",\"microcks\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nconst i=x.structuredContent?.issue;out.push([r,n,i?.state,i?.closed_by_pull_requests]);\nconst t=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`${n} in:title,body`,owner:o,repo:r,fields:[\"number\",\"title\",\"state\",\"body\"]});\nout.push((t.structuredContent?.items||[]).map(p=>[p.number,p.state,p.title,(p.body||\"\").includes(\"#\"+n)]));}\nreturn out;"
         }
       },
       "reshapr": {
@@ -2622,12 +2622,12 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "bash",
-              "args": "{\"command\":\"for r in acme/review-bot#267 acme/platform-docs#74 acme/platform-docs#58 acme/observability-poc#89 acme/prime-squad-s",
+              "args": "{\"command\":\"for r in microcks/microcks-cli#267 microcks/microcks#74 microcks/microcks#58 microcks/microcks-testcontainers-java#89 microcks/m",
               "ok": true
             },
             {
               "tool": "bash",
-              "args": "{\"command\":\"gh api --hostname github.example.com repos/acme/observability-poc/pulls/101 --jq '[.state,.merged,.title]|@tsv'; gh api --hostname by",
+              "args": "{\"command\":\"gh api --hostname github.com repos/microcks/microcks-testcontainers-java/pulls/101 --jq '[.state,.merged,.title]|@tsv'; gh api -",
               "ok": true
             }
           ]
@@ -2643,7 +2643,7 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "bash",
-              "args": "{\"command\":\"for r in acme/review-bot#267 acme/platform-docs#74 acme/platform-docs#58 acme/observability-poc#89 acme/prime-squad-s",
+              "args": "{\"command\":\"for r in microcks/microcks-cli#267 microcks/microcks#74 microcks/microcks#58 microcks/microcks-testcontainers-java#89 microcks/m",
               "ok": true
             }
           ]
@@ -2661,7 +2661,7 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "run_program",
-              "args": "{\"code\":\"const issues=[[\\\"acme/review-bot\\\",267],[\\\"acme/platform-docs\\\",74],[\\\"acme/platform-docs\\\",58],[\\\"acme/observability-poc\\",
+              "args": "{\"code\":\"const issues=[[\\\"microcks/microcks-cli\\\",267],[\\\"microcks/microcks\\\",74],[\\\"microcks/microcks\\\",58],[\\\"microcks/microcks-testcontai",
               "ok": true
             }
           ]
@@ -2695,92 +2695,92 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "issue_read",
-              "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"review-bot\",\"issue_number\":267}",
+              "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-cli\",\"issue_number\":267}",
               "ok": false
             },
             {
               "tool": "issue_read",
-              "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":74}",
+              "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":74}",
               "ok": false
             },
             {
               "tool": "issue_read",
-              "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":58}",
+              "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":58}",
               "ok": false
             },
             {
               "tool": "issue_read",
-              "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"observability-poc\",\"issue_number\":89}",
+              "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-testcontainers-java\",\"issue_number\":89}",
               "ok": false
             },
             {
               "tool": "issue_read",
-              "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":39}",
+              "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":39}",
               "ok": false
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"org:acme linked:issue involves:@me\",\"perPage\":50}",
+              "args": "{\"query\":\"org:microcks linked:issue involves:@me\",\"perPage\":50}",
               "ok": true
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"org:acme is:pr\",\"perPage\":100}",
+              "args": "{\"query\":\"org:microcks is:pr\",\"perPage\":100}",
               "ok": true
             },
             {
               "tool": "grep",
-              "args": "{\"pattern\":\"(?i)(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?|issue)[: ]+(acme/[\\\\w-]+)?#(267|74|58|89|39)\\\\b\",\"paths\":\"/tmp",
+              "args": "{\"pattern\":\"(?i)(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?|issue)[: ]+(microcks/[\\\\w-]+)?#(267|74|58|89|39)\\\\b\",\"paths\":\"/tmp\",\"output_mode\"",
               "ok": true
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"repo:acme/review-bot 267 in:body\",\"perPage\":10,\"minimal_output\":true}",
+              "args": "{\"query\":\"repo:microcks/microcks-cli 267 in:body\",\"perPage\":10,\"minimal_output\":true}",
               "ok": true
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"repo:acme/platform-docs is:pr\",\"perPage\":100,\"minimal_output\":true}",
+              "args": "{\"query\":\"repo:microcks/microcks is:pr\",\"perPage\":100,\"minimal_output\":true}",
               "ok": true
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"repo:acme/observability-poc is:pr\",\"perPage\":100,\"minimal_output\":true}",
+              "args": "{\"query\":\"repo:microcks/microcks-testcontainers-java is:pr\",\"perPage\":100,\"minimal_output\":true}",
               "ok": true
             },
             {
               "tool": "grep",
-              "args": "{\"output_mode\":\"content\",\"-o\":true,\"paths\":\"/tmp",
+              "args": "{\"output_mode\":\"content\",\"-o\":true,\"paths\":\"/tmp\",\"pattern\":\"\\\"(html_url\\\": \\\"[^\\\"]*pull/\\\\d+|state\\\": \\\"\\\\w+|merged_at\\\": \\\"[^\\\"]*|title\\\":",
               "ok": true
             },
             {
               "tool": "pull_request_read",
-              "args": "{\"method\":\"get\",\"owner\":\"acme\",\"repo\":\"observability-poc\",\"pullNumber\":101}",
+              "args": "{\"method\":\"get\",\"owner\":\"microcks\",\"repo\":\"microcks-testcontainers-java\",\"pullNumber\":101}",
               "ok": true
             },
             {
               "tool": "grep",
-              "args": "{\"-n\":true,\"output_mode\":\"content\",\"paths\":\"/tmp",
+              "args": "{\"-n\":true,\"output_mode\":\"content\",\"paths\":\"/tmp\",\"pattern\":\"#89\\\\b|issues/89\",\"-o\":true}",
               "ok": true
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"minimal_output\":true,\"query\":\"org:acme platform-docs is:pr\"}",
+              "args": "{\"minimal_output\":true,\"query\":\"org:microcks microcks is:pr\"}",
               "ok": true
             },
             {
               "tool": "grep",
-              "args": "{\"-n\":true,\"-o\":true,\"output_mode\":\"content\",\"paths\":\"/tmp\",\"glob\":\"*copilot-tool-output-*\",\"pat",
+              "args": "{\"-n\":true,\"-o\":true,\"output_mode\":\"content\",\"paths\":\"/tmp\",\"glob\":\"*copilot-tool-output-*\",\"pattern\":\".{50}(#(74|58|39)\\\\b|issues/(74|58|39",
               "ok": true
             },
             {
               "tool": "list_pull_requests",
-              "args": "{\"owner\":\"acme\",\"repo\":\"platform-docs\",\"state\":\"all\",\"perPage\":50}",
+              "args": "{\"owner\":\"microcks\",\"repo\":\"microcks\",\"state\":\"all\",\"perPage\":50}",
               "ok": false
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"minimal_output\":true,\"query\":\"repo:acme/platform-docs\"}",
+              "args": "{\"minimal_output\":true,\"query\":\"repo:microcks/microcks\"}",
               "ok": true
             }
           ]
@@ -2801,17 +2801,17 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"repo:acme/review-bot 267 in:body,title\"}",
+              "args": "{\"query\":\"repo:microcks/microcks-cli 267 in:body,title\"}",
               "ok": true
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"repo:acme/platform-docs (74 OR 58 OR 39)\"}",
+              "args": "{\"query\":\"repo:microcks/microcks (74 OR 58 OR 39)\"}",
               "ok": true
             },
             {
               "tool": "search_pull_requests",
-              "args": "{\"query\":\"repo:acme/observability-poc 89\"}",
+              "args": "{\"query\":\"repo:microcks/microcks-testcontainers-java 89\"}",
               "ok": true
             }
           ]
@@ -2834,7 +2834,7 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "run_program",
-              "args": "{\"code\":\"const L=[[\\\"acme\\\",\\\"review-bot\\\",267],[\\\"acme\\\",\\\"platform-docs\\\",74],[\\\"acme\\\",\\\"platform-docs\\\",58],[\\\"acme\\\",\\\"dab-ri-",
+              "args": "{\"code\":\"const L=[[\\\"microcks\\\",\\\"microcks-cli\\\",267],[\\\"microcks\\\",\\\"microcks\\\",74],[\\\"microcks\\\",\\\"microcks\\\",58],[\\\"microcks\\\",\\\"microcks",
               "ok": true
             }
           ]
@@ -2855,7 +2855,7 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "run_program",
-              "args": "{\"code\":\"const L=[[\\\"acme\\\",\\\"review-bot\\\",267],[\\\"acme\\\",\\\"platform-docs\\\",74],[\\\"acme\\\",\\\"platform-docs\\\",58],[\\\"acme\\\",\\\"dab-ri-",
+              "args": "{\"code\":\"const L=[[\\\"microcks\\\",\\\"microcks-cli\\\",267],[\\\"microcks\\\",\\\"microcks\\\",74],[\\\"microcks\\\",\\\"microcks\\\",58],[\\\"microcks\\\",\\\"microcks",
               "ok": true
             }
           ]
@@ -2893,27 +2893,27 @@ Questions : ~1 min 30.</aside>
             },
             {
               "tool": "execute_code",
-              "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",issue_number:89,per_page",
+              "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",issue_numbe",
               "ok": true
             },
             {
               "tool": "execute_code",
-              "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r",
+              "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",state:\\\"all\\\",per_page:100}).conte",
               "ok": true
             },
             {
               "tool": "execute_code",
-              "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"platform-docs\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.",
+              "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.map(p=",
               "ok": false
             },
             {
               "tool": "execute_code",
-              "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"platform-docs\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.",
+              "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.map(p=",
               "ok": false
             },
             {
               "tool": "execute_code",
-              "args": "{\"code\":\"const x=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"platform-docs\\\",state:\\\"all\\\",per_page:100});\\nreturn x.ok?(Arra",
+              "args": "{\"code\":\"const x=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks\\\",state:\\\"all\\\",per_page:100});\\nreturn x.ok?(Array.isAr",
               "ok": true
             }
           ]
@@ -7315,15 +7315,15 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": false,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 14652,
       "sessionId": "ca7d1196-bdda-4c3c-afa3-afe56eacdba7",
@@ -7353,7 +7353,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "bash",
-          "args": "{\"command\":\"export GH_HOST=github.example.com; for r in acme/review-bot#267 acme/platform-docs#74 acme/platform-docs#58 acme/dab-ri-poc-sk",
+          "args": "{\"command\":\"export GH_HOST=github.com; for r in microcks/microcks-cli#267 microcks/microcks#74 microcks/microcks#58 microcks/microcks-testco",
           "ok": true
         }
       ],
@@ -7411,16 +7411,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 14681,
       "sessionId": "83ff813e-e6c1-4c83-85f4-efe24f0c9213",
@@ -7450,7 +7450,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "bash",
-          "args": "{\"command\":\"for r in acme/review-bot#267 acme/platform-docs#74 acme/platform-docs#58 acme/observability-poc#89 acme/prime-squad-s",
+          "args": "{\"command\":\"for r in microcks/microcks-cli#267 microcks/microcks#74 microcks/microcks#58 microcks/microcks-testcontainers-java#89 microcks/m",
           "ok": true
         }
       ],
@@ -7508,16 +7508,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 21603,
       "sessionId": "5861d770-592e-42e6-abd5-d0119088441d",
@@ -7555,12 +7555,12 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "bash",
-          "args": "{\"command\":\"for r in acme/review-bot#267 acme/platform-docs#74 acme/platform-docs#58 acme/observability-poc#89 acme/prime-squad-s",
+          "args": "{\"command\":\"for r in microcks/microcks-cli#267 microcks/microcks#74 microcks/microcks#58 microcks/microcks-testcontainers-java#89 microcks/m",
           "ok": true
         },
         {
           "tool": "bash",
-          "args": "{\"command\":\"gh api --hostname github.example.com repos/acme/observability-poc/pulls/101 --jq '[.state,.merged,.title]|@tsv'; gh api --hostname by",
+          "args": "{\"command\":\"gh api --hostname github.com repos/microcks/microcks-testcontainers-java/pulls/101 --jq '[.state,.merged,.title]|@tsv'; gh api -",
           "ok": true
         }
       ],
@@ -7619,16 +7619,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 13921,
       "sessionId": "39987638-4e98-4b92-a96c-3f52133fc478",
@@ -7658,7 +7658,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "bash",
-          "args": "{\"command\":\"export GH_HOST=github.example.com; for r in acme/review-bot#267 acme/platform-docs#74 acme/platform-docs#58 acme/dab-ri-poc-sk",
+          "args": "{\"command\":\"export GH_HOST=github.com; for r in microcks/microcks-cli#267 microcks/microcks#74 microcks/microcks#58 microcks/microcks-testco",
           "ok": true
         }
       ],
@@ -7716,16 +7716,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 18929,
       "sessionId": "0728e5f8-bde9-4681-9022-5d641a7a37ad",
@@ -7763,12 +7763,12 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "bash",
-          "args": "{\"command\":\"export GH_HOST=github.example.com; for r in acme/review-bot#267 acme/platform-docs#74 acme/platform-docs#58 acme/dab-ri-poc-sk",
+          "args": "{\"command\":\"export GH_HOST=github.com; for r in microcks/microcks-cli#267 microcks/microcks#74 microcks/microcks#58 microcks/microcks-testco",
           "ok": true
         },
         {
           "tool": "bash",
-          "args": "{\"command\":\"export GH_HOST=github.example.com; for r in acme/platform-docs#74 acme/platform-docs#58 acme/platform-docs#39; do n=${r#",
+          "args": "{\"command\":\"export GH_HOST=github.com; for r in microcks/microcks#74 microcks/microcks#58 microcks/microcks#39; do n=${r#*#}; echo \\\"== $r\\\"",
           "ok": true
         }
       ],
@@ -7827,16 +7827,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 19561,
       "sessionId": "f50abaff-0bfe-4e2c-a979-12f6d234eff2",
@@ -7883,7 +7883,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "args": "{\"code\":\"const L=[[\\\"acme\\\",\\\"review-bot\\\",267],[\\\"acme\\\",\\\"platform-docs\\\",74],[\\\"acme\\\",\\\"platform-docs\\\",58],[\\\"acme\\\",\\\"dab-ri-",
+          "args": "{\"code\":\"const L=[[\\\"microcks\\\",\\\"microcks-cli\\\",267],[\\\"microcks\\\",\\\"microcks\\\",74],[\\\"microcks\\\",\\\"microcks\\\",58],[\\\"microcks\\\",\\\"microcks",
           "ok": true
         }
       ],
@@ -7902,7 +7902,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "code": "const L=[[\"acme\",\"review-bot\",267],[\"acme\",\"platform-docs\",74],[\"acme\",\"platform-docs\",58],[\"acme\",\"observability-poc\",89],[\"acme\",\"platform-docs\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nconst i=x.structuredContent?.issue;out.push([r,n,i?.state,i?.closed_by_pull_requests]);\nconst t=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`${n} in:title,body`,owner:o,repo:r,fields:[\"number\",\"title\",\"state\",\"body\"]});\nout.push((t.structuredContent?.items||[]).map(p=>[p.number,p.state,p.title,(p.body||\"\").includes(\"#\"+n)]));}\nreturn out;"
+          "code": "const L=[[\"microcks\",\"microcks-cli\",267],[\"microcks\",\"microcks\",74],[\"microcks\",\"microcks\",58],[\"microcks\",\"microcks-testcontainers-java\",89],[\"microcks\",\"microcks\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nconst i=x.structuredContent?.issue;out.push([r,n,i?.state,i?.closed_by_pull_requests]);\nconst t=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`${n} in:title,body`,owner:o,repo:r,fields:[\"number\",\"title\",\"state\",\"body\"]});\nout.push((t.structuredContent?.items||[]).map(p=>[p.number,p.state,p.title,(p.body||\"\").includes(\"#\"+n)]));}\nreturn out;"
         }
       ],
       "modelCalls": 4,
@@ -7951,16 +7951,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 25269,
       "sessionId": "3bfddb6d-5489-4b30-8070-75494f1450ae",
@@ -8007,7 +8007,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "args": "{\"code\":\"const L=[[\\\"acme\\\",\\\"review-bot\\\",267],[\\\"acme\\\",\\\"platform-docs\\\",74],[\\\"acme\\\",\\\"platform-docs\\\",58],[\\\"acme\\\",\\\"dab-ri-",
+          "args": "{\"code\":\"const L=[[\\\"microcks\\\",\\\"microcks-cli\\\",267],[\\\"microcks\\\",\\\"microcks\\\",74],[\\\"microcks\\\",\\\"microcks\\\",58],[\\\"microcks\\\",\\\"microcks",
           "ok": true
         }
       ],
@@ -8026,7 +8026,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "code": "const L=[[\"acme\",\"review-bot\",267],[\"acme\",\"platform-docs\",74],[\"acme\",\"platform-docs\",58],[\"acme\",\"observability-poc\",89],[\"acme\",\"platform-docs\",39]];\nconst out=[];\nfor(const [o,r,n] of L){\nconst a=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nconst b=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`#${n}`,owner:o,repo:r,fields:[\"number\",\"title\",\"state\",\"body\"]});\nout.push({n:`${o}/${r}#${n}`,closed_by:a.structuredContent?.issue?.closed_by_pull_requests,prs:(b.structuredContent?.items||[]).map(p=>({n:p.number,s:p.state,t:p.title,m:(p.body||\"\").includes(\"#\"+n)}))});}\nreturn out;"
+          "code": "const L=[[\"microcks\",\"microcks-cli\",267],[\"microcks\",\"microcks\",74],[\"microcks\",\"microcks\",58],[\"microcks\",\"microcks-testcontainers-java\",89],[\"microcks\",\"microcks\",39]];\nconst out=[];\nfor(const [o,r,n] of L){\nconst a=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nconst b=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`#${n}`,owner:o,repo:r,fields:[\"number\",\"title\",\"state\",\"body\"]});\nout.push({n:`${o}/${r}#${n}`,closed_by:a.structuredContent?.issue?.closed_by_pull_requests,prs:(b.structuredContent?.items||[]).map(p=>({n:p.number,s:p.state,t:p.title,m:(p.body||\"\").includes(\"#\"+n)}))});}\nreturn out;"
         }
       ],
       "modelCalls": 4,
@@ -8075,16 +8075,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 19983,
       "sessionId": "5e23954a-ea54-4409-9c6e-3a1e8f5911cf",
@@ -8199,16 +8199,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 16332,
       "sessionId": "12e5add9-9501-4025-8b58-0050c2f134ae",
@@ -8255,7 +8255,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "args": "{\"code\":\"const L=[[\\\"acme\\\",\\\"review-bot\\\",267],[\\\"acme\\\",\\\"platform-docs\\\",74],[\\\"acme\\\",\\\"platform-docs\\\",58],[\\\"acme\\\",\\\"dab-ri-",
+          "args": "{\"code\":\"const L=[[\\\"microcks\\\",\\\"microcks-cli\\\",267],[\\\"microcks\\\",\\\"microcks\\\",74],[\\\"microcks\\\",\\\"microcks\\\",58],[\\\"microcks\\\",\\\"microcks",
           "ok": true
         }
       ],
@@ -8274,7 +8274,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "code": "const L=[[\"acme\",\"review-bot\",267],[\"acme\",\"platform-docs\",74],[\"acme\",\"platform-docs\",58],[\"acme\",\"observability-poc\",89],[\"acme\",\"platform-docs\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nout.push([r,n,x.structuredContent?.issue?.closed_by_pull_requests]);}\nreturn out;"
+          "code": "const L=[[\"microcks\",\"microcks-cli\",267],[\"microcks\",\"microcks\",74],[\"microcks\",\"microcks\",58],[\"microcks\",\"microcks-testcontainers-java\",89],[\"microcks\",\"microcks\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nout.push([r,n,x.structuredContent?.issue?.closed_by_pull_requests]);}\nreturn out;"
         }
       ],
       "modelCalls": 4,
@@ -8323,16 +8323,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 21459,
       "sessionId": "4cdc837d-bc33-4489-8abc-c9d1825e9c89",
@@ -8379,7 +8379,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "args": "{\"code\":\"const L=[[\\\"acme\\\",\\\"review-bot\\\",267],[\\\"acme\\\",\\\"platform-docs\\\",74],[\\\"acme\\\",\\\"platform-docs\\\",58],[\\\"acme\\\",\\\"dab-ri-",
+          "args": "{\"code\":\"const L=[[\\\"microcks\\\",\\\"microcks-cli\\\",267],[\\\"microcks\\\",\\\"microcks\\\",74],[\\\"microcks\\\",\\\"microcks\\\",58],[\\\"microcks\\\",\\\"microcks",
           "ok": true
         }
       ],
@@ -8398,7 +8398,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "code": "const L=[[\"acme\",\"review-bot\",267],[\"acme\",\"platform-docs\",74],[\"acme\",\"platform-docs\",58],[\"acme\",\"observability-poc\",89],[\"acme\",\"platform-docs\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nout.push([r,n,x.structuredContent?.issue?.closed_by_pull_requests]);\nconst t=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`#${n}`,owner:o,repo:r,perPage:20,fields:[\"number\",\"title\",\"state\",\"body\"]}).catch(e=>String(e));\nout.push(JSON.stringify(t.structuredContent?.items?.map(i=>[i.number,i.state,i.title,(i.body||\"\").match(new RegExp(`#${n}\\\\b`))?1:0])??t.content).slice(0,800));}\nreturn out;"
+          "code": "const L=[[\"microcks\",\"microcks-cli\",267],[\"microcks\",\"microcks\",74],[\"microcks\",\"microcks\",58],[\"microcks\",\"microcks-testcontainers-java\",89],[\"microcks\",\"microcks\",39]];\nconst out=[];\nfor(const [o,r,n] of L){const x=await tools.call(\"github-mcp-server-issue_read\",{method:\"get\",owner:o,repo:r,issue_number:n});\nout.push([r,n,x.structuredContent?.issue?.closed_by_pull_requests]);\nconst t=await tools.call(\"github-mcp-server-search_pull_requests\",{query:`#${n}`,owner:o,repo:r,perPage:20,fields:[\"number\",\"title\",\"state\",\"body\"]}).catch(e=>String(e));\nout.push(JSON.stringify(t.structuredContent?.items?.map(i=>[i.number,i.state,i.title,(i.body||\"\").match(new RegExp(`#${n}\\\\b`))?1:0])??t.content).slice(0,800));}\nreturn out;"
         }
       ],
       "modelCalls": 4,
@@ -8447,16 +8447,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 42338,
       "sessionId": "a744c446-75f0-47ea-a635-708de2257a07",
@@ -8572,92 +8572,92 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"review-bot\",\"issue_number\":267}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-cli\",\"issue_number\":267}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":74}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":74}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":58}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":58}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"observability-poc\",\"issue_number\":89}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-testcontainers-java\",\"issue_number\":89}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":39}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":39}",
           "ok": false
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"org:acme linked:issue involves:@me\",\"perPage\":50}",
+          "args": "{\"query\":\"org:microcks linked:issue involves:@me\",\"perPage\":50}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"org:acme is:pr\",\"perPage\":100}",
+          "args": "{\"query\":\"org:microcks is:pr\",\"perPage\":100}",
           "ok": true
         },
         {
           "tool": "grep",
-          "args": "{\"pattern\":\"(?i)(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?|issue)[: ]+(acme/[\\\\w-]+)?#(267|74|58|89|39)\\\\b\",\"paths\":\"/tmp",
+          "args": "{\"pattern\":\"(?i)(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?|issue)[: ]+(microcks/[\\\\w-]+)?#(267|74|58|89|39)\\\\b\",\"paths\":\"/tmp\",\"output_mode\"",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/review-bot 267 in:body\",\"perPage\":10,\"minimal_output\":true}",
+          "args": "{\"query\":\"repo:microcks/microcks-cli 267 in:body\",\"perPage\":10,\"minimal_output\":true}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/platform-docs is:pr\",\"perPage\":100,\"minimal_output\":true}",
+          "args": "{\"query\":\"repo:microcks/microcks is:pr\",\"perPage\":100,\"minimal_output\":true}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/observability-poc is:pr\",\"perPage\":100,\"minimal_output\":true}",
+          "args": "{\"query\":\"repo:microcks/microcks-testcontainers-java is:pr\",\"perPage\":100,\"minimal_output\":true}",
           "ok": true
         },
         {
           "tool": "grep",
-          "args": "{\"output_mode\":\"content\",\"-o\":true,\"paths\":\"/tmp",
+          "args": "{\"output_mode\":\"content\",\"-o\":true,\"paths\":\"/tmp\",\"pattern\":\"\\\"(html_url\\\": \\\"[^\\\"]*pull/\\\\d+|state\\\": \\\"\\\\w+|merged_at\\\": \\\"[^\\\"]*|title\\\":",
           "ok": true
         },
         {
           "tool": "pull_request_read",
-          "args": "{\"method\":\"get\",\"owner\":\"acme\",\"repo\":\"observability-poc\",\"pullNumber\":101}",
+          "args": "{\"method\":\"get\",\"owner\":\"microcks\",\"repo\":\"microcks-testcontainers-java\",\"pullNumber\":101}",
           "ok": true
         },
         {
           "tool": "grep",
-          "args": "{\"-n\":true,\"output_mode\":\"content\",\"paths\":\"/tmp",
+          "args": "{\"-n\":true,\"output_mode\":\"content\",\"paths\":\"/tmp\",\"pattern\":\"#89\\\\b|issues/89\",\"-o\":true}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"minimal_output\":true,\"query\":\"org:acme platform-docs is:pr\"}",
+          "args": "{\"minimal_output\":true,\"query\":\"org:microcks microcks is:pr\"}",
           "ok": true
         },
         {
           "tool": "grep",
-          "args": "{\"-n\":true,\"-o\":true,\"output_mode\":\"content\",\"paths\":\"/tmp\",\"glob\":\"*copilot-tool-output-*\",\"pat",
+          "args": "{\"-n\":true,\"-o\":true,\"output_mode\":\"content\",\"paths\":\"/tmp\",\"glob\":\"*copilot-tool-output-*\",\"pattern\":\".{50}(#(74|58|39)\\\\b|issues/(74|58|39",
           "ok": true
         },
         {
           "tool": "list_pull_requests",
-          "args": "{\"owner\":\"acme\",\"repo\":\"platform-docs\",\"state\":\"all\",\"perPage\":50}",
+          "args": "{\"owner\":\"microcks\",\"repo\":\"microcks\",\"state\":\"all\",\"perPage\":50}",
           "ok": false
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"minimal_output\":true,\"query\":\"repo:acme/platform-docs\"}",
+          "args": "{\"minimal_output\":true,\"query\":\"repo:microcks/microcks\"}",
           "ok": true
         }
       ],
@@ -8733,16 +8733,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 15332,
       "sessionId": "44f50315-ea80-42b2-babe-60ea700fd56e",
@@ -8787,17 +8787,17 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/review-bot 267 in:body,title\"}",
+          "args": "{\"query\":\"repo:microcks/microcks-cli 267 in:body,title\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/platform-docs (74 OR 58 OR 39)\"}",
+          "args": "{\"query\":\"repo:microcks/microcks (74 OR 58 OR 39)\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/observability-poc 89\"}",
+          "args": "{\"query\":\"repo:microcks/microcks-testcontainers-java 89\"}",
           "ok": true
         }
       ],
@@ -8858,16 +8858,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 18817,
       "sessionId": "9283a231-f3eb-4a52-9bf6-48e30e057efe",
@@ -8926,52 +8926,52 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"review-bot\",\"issue_number\":267}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-cli\",\"issue_number\":267}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":74}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":74}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":58}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":58}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"observability-poc\",\"issue_number\":89}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-testcontainers-java\",\"issue_number\":89}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":39}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":39}",
           "ok": false
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/review-bot 267\"}",
+          "args": "{\"query\":\"repo:microcks/microcks-cli 267\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/platform-docs 74\"}",
+          "args": "{\"query\":\"repo:microcks/microcks 74\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/platform-docs 58\"}",
+          "args": "{\"query\":\"repo:microcks/microcks 58\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/observability-poc 89\"}",
+          "args": "{\"query\":\"repo:microcks/microcks-testcontainers-java 89\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/platform-docs 39\"}",
+          "args": "{\"query\":\"repo:microcks/microcks 39\"}",
           "ok": true
         }
       ],
@@ -9039,16 +9039,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 31515,
       "sessionId": "faed6da9-48ec-44ec-aee5-08607d4ce579",
@@ -9146,47 +9146,47 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"review-bot\",\"issue_number\":267}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-cli\",\"issue_number\":267}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":74}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":74}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":58}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":58}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"observability-poc\",\"issue_number\":89}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks-testcontainers-java\",\"issue_number\":89}",
           "ok": false
         },
         {
           "tool": "issue_read",
-          "args": "{\"method\":\"get_timeline\",\"owner\":\"acme\",\"repo\":\"platform-docs\",\"issue_number\":39}",
+          "args": "{\"method\":\"get_timeline\",\"owner\":\"microcks\",\"repo\":\"microcks\",\"issue_number\":39}",
           "ok": false
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"org:acme repo:acme/review-bot 267 in:body,title,comments\",\"perPage\":30}",
+          "args": "{\"query\":\"org:microcks repo:microcks/microcks-cli 267 in:body,title,comments\",\"perPage\":30}",
           "ok": true
         },
         {
           "tool": "list_pull_requests",
-          "args": "{\"owner\":\"acme\",\"repo\":\"platform-docs\",\"state\":\"all\",\"perPage\":100}",
+          "args": "{\"owner\":\"microcks\",\"repo\":\"microcks\",\"state\":\"all\",\"perPage\":100}",
           "ok": false
         },
         {
           "tool": "list_pull_requests",
-          "args": "{\"owner\":\"acme\",\"repo\":\"observability-poc\",\"state\":\"all\",\"perPage\":100}",
+          "args": "{\"owner\":\"microcks\",\"repo\":\"microcks-testcontainers-java\",\"state\":\"all\",\"perPage\":100}",
           "ok": true
         },
         {
           "tool": "list_pull_requests",
-          "args": "{\"owner\":\"acme\",\"repo\":\"review-bot\",\"state\":\"all\",\"perPage\":100}",
+          "args": "{\"owner\":\"microcks\",\"repo\":\"microcks-cli\",\"state\":\"all\",\"perPage\":100}",
           "ok": true
         },
         {
@@ -9196,22 +9196,22 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "grep",
-          "args": "{\"output_mode\":\"content\",\"paths\":\"/tmp",
+          "args": "{\"output_mode\":\"content\",\"paths\":\"/tmp\",\"pattern\":\"^    \\\"(number|state|merged_at|merged|draft)\\\"\"}",
           "ok": true
         },
         {
           "tool": "grep",
-          "args": "{\"output_mode\":\"content\",\"-n\":true,\"paths\":\"/tmp",
+          "args": "{\"output_mode\":\"content\",\"-n\":true,\"paths\":\"/tmp\",\"pattern\":\"#89\\\\b|issues/89\\\\b|\\\"title\\\"\",\"head_limit\":30}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"perPage\":50,\"query\":\"repo:acme/platform-docs\"}",
+          "args": "{\"perPage\":50,\"query\":\"repo:microcks/microcks\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"perPage\":20,\"query\":\"platform-docs in:body,title\"}",
+          "args": "{\"perPage\":20,\"query\":\"microcks in:body,title\"}",
           "ok": true
         }
       ],
@@ -9283,16 +9283,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 13414,
       "sessionId": "cd1250b2-e9f9-4494-bd4b-500bc163fa11",
@@ -9337,17 +9337,17 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/review-bot 267\"}",
+          "args": "{\"query\":\"repo:microcks/microcks-cli 267\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/platform-docs 74 OR 58 OR 39\"}",
+          "args": "{\"query\":\"repo:microcks/microcks 74 OR 58 OR 39\"}",
           "ok": true
         },
         {
           "tool": "search_pull_requests",
-          "args": "{\"query\":\"repo:acme/observability-poc 89\"}",
+          "args": "{\"query\":\"repo:microcks/microcks-testcontainers-java 89\"}",
           "ok": true
         }
       ],
@@ -9408,16 +9408,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 10729,
       "sessionId": "01cc4b6b-c12a-480b-9620-b06b3aa1524f",
@@ -9498,16 +9498,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 17205,
       "sessionId": "bd2ca544-32b1-4814-bc56-65abfbf9f330",
@@ -9541,7 +9541,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "args": "{\"code\":\"const issues=[[\\\"acme/review-bot\\\",267],[\\\"acme/platform-docs\\\",74],[\\\"acme/platform-docs\\\",58],[\\\"acme/observability-poc\\",
+          "args": "{\"code\":\"const issues=[[\\\"microcks/microcks-cli\\\",267],[\\\"microcks/microcks\\\",74],[\\\"microcks/microcks\\\",58],[\\\"microcks/microcks-testcontai",
           "ok": true
         }
       ],
@@ -9559,7 +9559,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "code": "const issues=[[\"acme/review-bot\",267],[\"acme/platform-docs\",74],[\"acme/platform-docs\",58],[\"acme/observability-poc\",89],[\"acme/platform-docs\",39]];\nconst out=[];\nfor(const [r,n] of issues){\nconst q=`query{repository(owner:\"${r.split('/')[0]}\",name:\"${r.split('/')[1]}\"){issue(number:${n}){timelineItems(first:100,itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT]){nodes{__typename ... on CrossReferencedEvent{willCloseTarget source{... on PullRequest{number state}}} ... on ConnectedEvent{subject{... on PullRequest{number state}}}}}}}}`;\nconst x=await tools.call(\"bash\",{command:`gh api graphql -f query='${q}' --jq '.data.repository.issue.timelineItems.nodes|tostring'`,description:\"Linked PRs \"+r+n});\nout.push(r+\"#\"+n+\" \"+x.content);}\nreturn out;"
+          "code": "const issues=[[\"microcks/microcks-cli\",267],[\"microcks/microcks\",74],[\"microcks/microcks\",58],[\"microcks/microcks-testcontainers-java\",89],[\"microcks/microcks\",39]];\nconst out=[];\nfor(const [r,n] of issues){\nconst q=`query{repository(owner:\"${r.split('/')[0]}\",name:\"${r.split('/')[1]}\"){issue(number:${n}){timelineItems(first:100,itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT]){nodes{__typename ... on CrossReferencedEvent{willCloseTarget source{... on PullRequest{number state}}} ... on ConnectedEvent{subject{... on PullRequest{number state}}}}}}}}`;\nconst x=await tools.call(\"bash\",{command:`gh api graphql -f query='${q}' --jq '.data.repository.issue.timelineItems.nodes|tostring'`,description:\"Linked PRs \"+r+n});\nout.push(r+\"#\"+n+\" \"+x.content);}\nreturn out;"
         }
       ],
       "modelCalls": 3,
@@ -9608,16 +9608,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 11621,
       "sessionId": "8bb333c5-4d92-4e18-b386-69b451e69b60",
@@ -9651,7 +9651,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "args": "{\"code\":\"const list=[[\\\"acme/review-bot\\\",267],[\\\"acme/platform-docs\\\",74],[\\\"acme/platform-docs\\\",58],[\\\"acme/observability-poc\\\",",
+          "args": "{\"code\":\"const list=[[\\\"microcks/microcks-cli\\\",267],[\\\"microcks/microcks\\\",74],[\\\"microcks/microcks\\\",58],[\\\"microcks/microcks-testcontaine",
           "ok": true
         }
       ],
@@ -9669,7 +9669,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "code": "const list=[[\"acme/review-bot\",267],[\"acme/platform-docs\",74],[\"acme/platform-docs\",58],[\"acme/observability-poc\",89],[\"acme/platform-docs\",39]];\nconst out={};\nawait Promise.all(list.map(async([r,n])=>{\nconst q=`query{repository(owner:\"${r.split('/')[0]}\",name:\"${r.split('/')[1]}\"){issue(number:${n}){closedByPullRequestsReferences(first:20,includeClosedPrs:true){nodes{number state merged}} timelineItems(first:50,itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT]){nodes{__typename ... on CrossReferencedEvent{source{... on PullRequest{number state merged repository{nameWithOwner}}}} ... on ConnectedEvent{subject{... on PullRequest{number state merged}}}}}}}}`;\nconst x=await tools.call(\"bash\",{description:\"graphql\",command:`gh api graphql -f query='${q}'`});\nout[r+\"#\"+n]=x.content;}));\nreturn out;"
+          "code": "const list=[[\"microcks/microcks-cli\",267],[\"microcks/microcks\",74],[\"microcks/microcks\",58],[\"microcks/microcks-testcontainers-java\",89],[\"microcks/microcks\",39]];\nconst out={};\nawait Promise.all(list.map(async([r,n])=>{\nconst q=`query{repository(owner:\"${r.split('/')[0]}\",name:\"${r.split('/')[1]}\"){issue(number:${n}){closedByPullRequestsReferences(first:20,includeClosedPrs:true){nodes{number state merged}} timelineItems(first:50,itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT]){nodes{__typename ... on CrossReferencedEvent{source{... on PullRequest{number state merged repository{nameWithOwner}}}} ... on ConnectedEvent{subject{... on PullRequest{number state merged}}}}}}}}`;\nconst x=await tools.call(\"bash\",{description:\"graphql\",command:`gh api graphql -f query='${q}'`});\nout[r+\"#\"+n]=x.content;}));\nreturn out;"
         }
       ],
       "modelCalls": 3,
@@ -9718,16 +9718,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 9675,
       "sessionId": "d0a7c3aa-e49a-4b91-a4fe-a1ad9fee8bc6",
@@ -9808,16 +9808,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 12268,
       "sessionId": "29deff3a-7190-448d-a8dd-d620111bf828",
@@ -9851,7 +9851,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "args": "{\"code\":\"const items=[[\\\"acme/review-bot\\\",267],[\\\"acme/platform-docs\\\",74],[\\\"acme/platform-docs\\\",58],[\\\"acme/observability-poc\\\"",
+          "args": "{\"code\":\"const items=[[\\\"microcks/microcks-cli\\\",267],[\\\"microcks/microcks\\\",74],[\\\"microcks/microcks\\\",58],[\\\"microcks/microcks-testcontain",
           "ok": true
         }
       ],
@@ -9869,7 +9869,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "run_program",
-          "code": "const items=[[\"acme/review-bot\",267],[\"acme/platform-docs\",74],[\"acme/platform-docs\",58],[\"acme/observability-poc\",89],[\"acme/platform-docs\",39]];\nconst out=await Promise.all(items.map(async([r,n])=>{\nconst [o,p]=r.split(\"/\");\nconst q=`query{repository(owner:\"${o}\",name:\"${p}\"){issue(number:${n}){closedByPullRequestsReferences(first:20,includeClosedPrs:true){nodes{number state}} timelineItems(first:50,itemTypes:[CONNECTED_EVENT,CROSS_REFERENCED_EVENT]){nodes{__typename ... on CrossReferencedEvent{source{... on PullRequest{number state}}} ... on ConnectedEvent{subject{... on PullRequest{number state}}}}}}}}`;\nconst x=await tools.call(\"bash\",{command:`gh api graphql -f query='${q}'`,description:\"Query linked PRs\"});\nreturn r+\"#\"+n+\" \"+x.content;}));\nreturn out.join(\"\\n\");"
+          "code": "const items=[[\"microcks/microcks-cli\",267],[\"microcks/microcks\",74],[\"microcks/microcks\",58],[\"microcks/microcks-testcontainers-java\",89],[\"microcks/microcks\",39]];\nconst out=await Promise.all(items.map(async([r,n])=>{\nconst [o,p]=r.split(\"/\");\nconst q=`query{repository(owner:\"${o}\",name:\"${p}\"){issue(number:${n}){closedByPullRequestsReferences(first:20,includeClosedPrs:true){nodes{number state}} timelineItems(first:50,itemTypes:[CONNECTED_EVENT,CROSS_REFERENCED_EVENT]){nodes{__typename ... on CrossReferencedEvent{source{... on PullRequest{number state}}} ... on ConnectedEvent{subject{... on PullRequest{number state}}}}}}}}`;\nconst x=await tools.call(\"bash\",{command:`gh api graphql -f query='${q}'`,description:\"Query linked PRs\"});\nreturn r+\"#\"+n+\" \"+x.content;}));\nreturn out.join(\"\\n\");"
         }
       ],
       "modelCalls": 3,
@@ -9918,16 +9918,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 21259,
       "sessionId": "2d7e920c-2d93-4ac1-8bb1-bbd1e4cdafd8",
@@ -10013,7 +10013,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls_pull_number({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",pull_number:101});const t=api.get_r",
+          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls_pull_number({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",pull_number:101});cons",
           "ok": true
         }
       ],
@@ -10035,7 +10035,7 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const r=api.get_repos_owner_repo_pulls_pull_number({owner:\"acme\",repo:\"observability-poc\",pull_number:101});const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"acme\",repo:\"observability-poc\",issue_number:89,per_page:100});return [r.content&&{s:r.content.state,m:r.content.merged,ma:r.content.merged_at},t.content.filter(e=>e.event===\"connected\"||e.event===\"cross-referenced\"||e.event===\"referenced\").map(e=>JSON.stringify(e).slice(0,300))]"
+          "code": "const r=api.get_repos_owner_repo_pulls_pull_number({owner:\"microcks\",repo:\"microcks-testcontainers-java\",pull_number:101});const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"microcks\",repo:\"microcks-testcontainers-java\",issue_number:89,per_page:100});return [r.content&&{s:r.content.state,m:r.content.merged,ma:r.content.merged_at},t.content.filter(e=>e.event===\"connected\"||e.event===\"cross-referenced\"||e.event===\"referenced\").map(e=>JSON.stringify(e).slice(0,300))]"
         }
       ],
       "modelCalls": 7,
@@ -10084,16 +10084,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 26151,
       "sessionId": "b18e5854-2849-470e-8b93-24705cd772e9",
@@ -10189,12 +10189,12 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls_pull_number({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",pull_number:101});\\nconst t=api.get",
+          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls_pull_number({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",pull_number:101});\\nco",
           "ok": true
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",issue_number:89,per_page",
+          "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",issue_numbe",
           "ok": true
         }
       ],
@@ -10217,11 +10217,11 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const r=api.get_repos_owner_repo_pulls_pull_number({owner:\"acme\",repo:\"observability-poc\",pull_number:101});\nconst t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"acme\",repo:\"observability-poc\",issue_number:89,per_page:100});\nreturn {s:r.content?.state,m:r.content?.merged,ma:r.content?.merged_at,tl:t.content.map(e=>[e.event,e.source?.issue?.number])}"
+          "code": "const r=api.get_repos_owner_repo_pulls_pull_number({owner:\"microcks\",repo:\"microcks-testcontainers-java\",pull_number:101});\nconst t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"microcks\",repo:\"microcks-testcontainers-java\",issue_number:89,per_page:100});\nreturn {s:r.content?.state,m:r.content?.merged,ma:r.content?.merged_at,tl:t.content.map(e=>[e.event,e.source?.issue?.number])}"
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"acme\",repo:\"observability-poc\",issue_number:89,per_page:100});\nconst c=t.content.find(e=>e.event==\"connected\");\nconst p=api.get_repos_owner_repo_pulls({owner:\"acme\",repo:\"observability-poc\",state:\"all\",per_page:30});\nreturn {c,p:p.content?.map(x=>[x.number,x.state,x.merged_at,x.title,(x.body||\"\").match(/#89\\b/)?1:0])}"
+          "code": "const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"microcks\",repo:\"microcks-testcontainers-java\",issue_number:89,per_page:100});\nconst c=t.content.find(e=>e.event==\"connected\");\nconst p=api.get_repos_owner_repo_pulls({owner:\"microcks\",repo:\"microcks-testcontainers-java\",state:\"all\",per_page:30});\nreturn {c,p:p.content?.map(x=>[x.number,x.state,x.merged_at,x.title,(x.body||\"\").match(/#89\\b/)?1:0])}"
         }
       ],
       "modelCalls": 8,
@@ -10270,16 +10270,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 18567,
       "sessionId": "24958a4c-f840-4ff2-a14e-138518d43611",
@@ -10416,16 +10416,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 26376,
       "sessionId": "3bb99718-9965-43ec-a9bf-0e117a5e933a",
@@ -10521,12 +10521,12 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const res={};\\nfor(const [o,n,i] of [[\\\"acme\\\",\\\"observability-poc\\\",89],[\\\"acme\\\",\\\"platform-docs\\\",58],[\\\"acme\\\",\\\"prime",
+          "args": "{\"code\":\"const res={};\\nfor(const [o,n,i] of [[\\\"microcks\\\",\\\"microcks-testcontainers-java\\\",89],[\\\"microcks\\\",\\\"microcks\\\",58],[\\\"microcks\\",
           "ok": true
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",issue_number:89,per_page",
+          "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",issue_numbe",
           "ok": true
         }
       ],
@@ -10549,11 +10549,11 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const res={};\nfor(const [o,n,i] of [[\"acme\",\"observability-poc\",89],[\"acme\",\"platform-docs\",58],[\"acme\",\"platform-docs\",74],[\"acme\",\"platform-docs\",39],[\"acme\",\"review-bot\",267]]){\n const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:o,repo:n,issue_number:i,per_page:100});\n res[n+\"#\"+i]=t.content.filter(e=>[\"cross-referenced\",\"connected\",\"disconnected\"].includes(e.event)).map(e=>e.event==\"cross-referenced\"?{n:e.source.issue.number,st:e.source.issue.state,keys:Object.keys(e.source.issue).filter(k=>k==\"pull_request\"),pr:e.source.issue.pull_request,t:e.source.issue.title}:{e:e.event,commit:e.commit_id,id:e.id,x:Object.keys(e).join()});\n}\nreturn res;"
+          "code": "const res={};\nfor(const [o,n,i] of [[\"microcks\",\"microcks-testcontainers-java\",89],[\"microcks\",\"microcks\",58],[\"microcks\",\"microcks\",74],[\"microcks\",\"microcks\",39],[\"microcks\",\"microcks-cli\",267]]){\n const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:o,repo:n,issue_number:i,per_page:100});\n res[n+\"#\"+i]=t.content.filter(e=>[\"cross-referenced\",\"connected\",\"disconnected\"].includes(e.event)).map(e=>e.event==\"cross-referenced\"?{n:e.source.issue.number,st:e.source.issue.state,keys:Object.keys(e.source.issue).filter(k=>k==\"pull_request\"),pr:e.source.issue.pull_request,t:e.source.issue.title}:{e:e.event,commit:e.commit_id,id:e.id,x:Object.keys(e).join()});\n}\nreturn res;"
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"acme\",repo:\"observability-poc\",issue_number:89,per_page:100});\nreturn t.content.filter(e=>e.event==\"connected\"||e.event==\"disconnected\").map(e=>e.subject);"
+          "code": "const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"microcks\",repo:\"microcks-testcontainers-java\",issue_number:89,per_page:100});\nreturn t.content.filter(e=>e.event==\"connected\"||e.event==\"disconnected\").map(e=>e.subject);"
         }
       ],
       "modelCalls": 8,
@@ -10602,16 +10602,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 35306,
       "sessionId": "d7a4c52d-03eb-4812-9e68-48dcd397bc7c",
@@ -10737,27 +10737,27 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",issue_number:89,per_page",
+          "args": "{\"code\":\"const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",issue_numbe",
           "ok": true
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"observability-poc\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r",
+          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks-testcontainers-java\\\",state:\\\"all\\\",per_page:100}).conte",
           "ok": true
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"platform-docs\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.",
+          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.map(p=",
           "ok": false
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"platform-docs\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.",
+          "args": "{\"code\":\"const r=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks\\\",state:\\\"all\\\",per_page:100}).content;\\nreturn r.map(p=",
           "ok": false
         },
         {
           "tool": "execute_code",
-          "args": "{\"code\":\"const x=api.get_repos_owner_repo_pulls({owner:\\\"acme\\\",repo:\\\"platform-docs\\\",state:\\\"all\\\",per_page:100});\\nreturn x.ok?(Arra",
+          "args": "{\"code\":\"const x=api.get_repos_owner_repo_pulls({owner:\\\"microcks\\\",repo:\\\"microcks\\\",state:\\\"all\\\",per_page:100});\\nreturn x.ok?(Array.isAr",
           "ok": true
         }
       ],
@@ -10783,23 +10783,23 @@ Questions : ~1 min 30.</aside>
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"acme\",repo:\"observability-poc\",issue_number:89,per_page:100}).content;\nconst p=api.get_repos_owner_repo_pulls_pull_number({owner:\"acme\",repo:\"observability-poc\",pull_number:101}).content;\nconst t2=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"acme\",repo:\"review-bot\",issue_number:267,per_page:100}).content;\nreturn {c:t.filter(e=>e.event==\"connected\"||e.event==\"cross-referenced\").map(e=>JSON.stringify(e).slice(0,600)),p:{s:p.state,m:p.merged,b:p.body?.slice(0,300)},c2:t2.filter(e=>e.event==\"connected\").map(e=>JSON.stringify(e).slice(0,500))}"
+          "code": "const t=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"microcks\",repo:\"microcks-testcontainers-java\",issue_number:89,per_page:100}).content;\nconst p=api.get_repos_owner_repo_pulls_pull_number({owner:\"microcks\",repo:\"microcks-testcontainers-java\",pull_number:101}).content;\nconst t2=api.get_repos_owner_repo_issues_issue_number_timeline({owner:\"microcks\",repo:\"microcks-cli\",issue_number:267,per_page:100}).content;\nreturn {c:t.filter(e=>e.event==\"connected\"||e.event==\"cross-referenced\").map(e=>JSON.stringify(e).slice(0,600)),p:{s:p.state,m:p.merged,b:p.body?.slice(0,300)},c2:t2.filter(e=>e.event==\"connected\").map(e=>JSON.stringify(e).slice(0,500))}"
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const r=api.get_repos_owner_repo_pulls({owner:\"acme\",repo:\"observability-poc\",state:\"all\",per_page:100}).content;\nreturn r.map(p=>[p.number,p.state,p.merged_at,p.title.slice(0,60),/#89\\b/.test(p.body||\"\")])"
+          "code": "const r=api.get_repos_owner_repo_pulls({owner:\"microcks\",repo:\"microcks-testcontainers-java\",state:\"all\",per_page:100}).content;\nreturn r.map(p=>[p.number,p.state,p.merged_at,p.title.slice(0,60),/#89\\b/.test(p.body||\"\")])"
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const r=api.get_repos_owner_repo_pulls({owner:\"acme\",repo:\"platform-docs\",state:\"all\",per_page:100}).content;\nreturn r.map(p=>[p.number,p.state,p.merged_at,p.title.slice(0,50),(p.body||\"\").match(/#(74|58|39)\\b/g)])"
+          "code": "const r=api.get_repos_owner_repo_pulls({owner:\"microcks\",repo:\"microcks\",state:\"all\",per_page:100}).content;\nreturn r.map(p=>[p.number,p.state,p.merged_at,p.title.slice(0,50),(p.body||\"\").match(/#(74|58|39)\\b/g)])"
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const r=api.get_repos_owner_repo_pulls({owner:\"acme\",repo:\"platform-docs\",state:\"all\",per_page:100}).content;\nreturn r.map(p=>[p.number,p.state,p.merged_at,p.title.slice(0,50),/#(74|58|39)\\b/.test(p.body||\"\")])"
+          "code": "const r=api.get_repos_owner_repo_pulls({owner:\"microcks\",repo:\"microcks\",state:\"all\",per_page:100}).content;\nreturn r.map(p=>[p.number,p.state,p.merged_at,p.title.slice(0,50),/#(74|58|39)\\b/.test(p.body||\"\")])"
         },
         {
           "tool": "github-reshapr-execute_code",
-          "code": "const x=api.get_repos_owner_repo_pulls({owner:\"acme\",repo:\"platform-docs\",state:\"all\",per_page:100});\nreturn x.ok?(Array.isArray(x.content)?x.content.map(p=>[p.number,p.state,p.merged_at,/#(74|58|39)\\b/.test(p.body||\"\")]):JSON.stringify(x.content).slice(0,300)):x.error"
+          "code": "const x=api.get_repos_owner_repo_pulls({owner:\"microcks\",repo:\"microcks\",state:\"all\",per_page:100});\nreturn x.ok?(Array.isArray(x.content)?x.content.map(p=>[p.number,p.state,p.merged_at,/#(74|58|39)\\b/.test(p.body||\"\")]):JSON.stringify(x.content).slice(0,300)):x.error"
         }
       ],
       "modelCalls": 11,
@@ -10848,16 +10848,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 8710,
       "sessionId": "2916919b-5f57-4852-8cfd-64b020ee3745",
@@ -10931,16 +10931,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 8282,
       "sessionId": "4966ac6b-0678-49d7-aa8f-815df8e03b9b",
@@ -11014,16 +11014,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 8010,
       "sessionId": "73b83ab5-8c53-4ae4-b257-bec7d50251de",
@@ -11097,16 +11097,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 7385,
       "sessionId": "0d096b5e-2b34-47db-826f-27c0a18736ae",
@@ -11180,16 +11180,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 7106,
       "sessionId": "1a063549-22c2-4593-a197-b2076483e100",
@@ -11263,16 +11263,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 10647,
       "sessionId": "40e69952-60d9-4258-a002-5cfee7d29f75",
@@ -11353,16 +11353,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 10691,
       "sessionId": "4b53adee-7db7-43a0-a10a-348c84fcbf8f",
@@ -11443,16 +11443,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 10692,
       "sessionId": "cc53e0ba-83bf-47b7-940f-23feabe75e92",
@@ -11533,16 +11533,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 10579,
       "sessionId": "2c3f176b-9e08-4d8e-9c48-89e627f78af8",
@@ -11623,16 +11623,16 @@ Questions : ~1 min 30.</aside>
       "model": "claude-sonnet-5.5",
       "pass": true,
       "answered": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "expected": [
-        "acme/observability-poc#89",
-        "acme/platform-docs#39",
-        "acme/platform-docs#58",
-        "acme/platform-docs#74"
+        "microcks/microcks-testcontainers-java#89",
+        "microcks/microcks#39",
+        "microcks/microcks#58",
+        "microcks/microcks#74"
       ],
       "wallMs": 10526,
       "sessionId": "96b86129-e6dd-4464-985f-ca0345c20a9a",
